@@ -1,0 +1,85 @@
+{
+  "case_id": "CASE-001_MUMBAI_OFFSHORE",
+  "timestamp": "2026-09-02T14:51:33.723868+00:00",
+  "overall_status": "READY",
+  "readiness_score": 100,
+  "checks": [
+    {
+      "name": "SAR Imagery Validation",
+      "check_name": "sar",
+      "status": "PASSED",
+      "message": "SAR imagery is available and readable.",
+      "details": {
+        "satellite": "Sentinel-1B C-SAR",
+        "polarization": "VV (Interferometric Wide Swath)",
+        "acquisition_time": "2026-08-15T11:30:00Z",
+        "resolution_meters": 10.0,
+        "dimensions": [
+          512,
+          512
+        ]
+      },
+      "issues": [],
+      "recommendations": []
+    },
+    {
+      "name": "Ocean Hydrodynamics (HYCOM) Validation",
+      "check_name": "ocean",
+      "status": "PASSED",
+      "message": "Ocean current data is available and readable.",
+      "details": {
+        "source": "HYCOM / Copernicus Marine Service (Global Analysis)",
+        "spatial_bounds": [
+          18.599999999999998,
+          72.10000000000001,
+          19.40000000000001,
+          72.94999999999996
+        ],
+        "time_coverage": "2026-08-15T05:30:00Z to 2026-08-15T23:30:00Z",
+        "frames_count": 19
+      },
+      "issues": [],
+      "recommendations": []
+    },
+    {
+      "name": "Atmospheric 10m Wind (ERA5) Validation",
+      "check_name": "wind",
+      "status": "PASSED",
+      "message": "Wind data is available and readable.",
+      "details": {
+        "source": "ECMWF ERA5 Reanalysis / GFS 0.25deg",
+        "spatial_bounds": [
+          18.599999999999998,
+          72.10000000000001,
+          19.40000000000001,
+          72.89999999999996
+        ],
+        "time_coverage": "2026-08-15T05:30:00Z to 2026-08-15T23:30:00Z",
+        "frames_count": 19
+      },
+      "issues": [],
+      "recommendations": []
+    },
+    {
+      "name": "AIS Vessel Traffic Validation",
+      "check_name": "ais",
+      "status": "PASSED",
+      "message": "AIS vessel tracks are available and readable.",
+      "details": {
+        "total_vessels_tracked": 10,
+        "seeded_suspect_present": true,
+        "vessel_names": [
+          "Ocean Guardian",
+          "Cosco Glory",
+          "Stena Polaris",
+          "Maersk Bintan",
+          "Frontier Mariner"
+        ]
+      },
+      "issues": [],
+      "recommendations": []
+    }
+  ],
+  "issues": [],
+  "recommendations": []
+}

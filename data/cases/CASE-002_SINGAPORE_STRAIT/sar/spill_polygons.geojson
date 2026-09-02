@@ -1,0 +1,75 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              103.802148,
+              1.295508
+            ],
+            [
+              103.816797,
+              1.278418
+            ],
+            [
+              103.861719,
+              1.270898
+            ],
+            [
+              103.902734,
+              1.275684
+            ],
+            [
+              103.926172,
+              1.292773
+            ],
+            [
+              103.910547,
+              1.307129
+            ],
+            [
+              103.867578,
+              1.314648
+            ],
+            [
+              103.822656,
+              1.30918
+            ],
+            [
+              103.802148,
+              1.295508
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "slick_id": "SLICK-01",
+        "area_sqkm": 0.622,
+        "perimeter_km": 3.469,
+        "centroid": {
+          "latitude": 1.292756,
+          "longitude": 103.863868
+        },
+        "elongation_ratio": 1.99,
+        "elongation": 1.99,
+        "orientation_deg": 86.4,
+        "circularity": 0.65,
+        "pixel_count": 6220,
+        "age_estimate": {
+          "weathering_stage": "Fresh Discharge",
+          "estimated_age_hours_range": [
+            0.5,
+            2.0
+          ],
+          "rough_age_hours_mean": 1.2,
+          "ap_ratio": 0.179,
+          "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; likely released within 2 hours."
+        }
+      }
+    }
+  ]
+}

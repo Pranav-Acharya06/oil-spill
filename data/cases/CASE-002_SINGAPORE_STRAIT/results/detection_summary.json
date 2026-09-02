@@ -1,0 +1,52 @@
+{
+  "case_id": "CASE-002_SINGAPORE_STRAIT",
+  "model_used": {
+    "model_id": "unet_sar_v1",
+    "name": "PyTorch SAR Multi-Class U-Net",
+    "architecture": "U-Net (Encoder-Decoder with Residual Skip Connections)",
+    "num_classes": 5,
+    "classes": {
+      "0": "Sea Surface",
+      "1": "Oil Spill Slick",
+      "2": "Look-alike (Low Wind / Biogenic)",
+      "3": "Ship / Marine Vessel",
+      "4": "Land / Coastline"
+    },
+    "device": "cpu",
+    "input_resolution": "Adaptive [1, H, W]",
+    "weights_loaded": false
+  },
+  "filter_applied": "lee",
+  "total_slicks_detected": 1,
+  "total_spill_area_sqkm": 0.622,
+  "primary_slick": {
+    "slick_id": "SLICK-01",
+    "area_sqkm": 0.622,
+    "perimeter_km": 3.469,
+    "centroid": {
+      "latitude": 1.292756,
+      "longitude": 103.863868
+    },
+    "elongation_ratio": 1.99,
+    "elongation": 1.99,
+    "orientation_deg": 86.4,
+    "circularity": 0.65,
+    "pixel_count": 6220,
+    "age_estimate": {
+      "weathering_stage": "Fresh Discharge",
+      "estimated_age_hours_range": [
+        0.5,
+        2.0
+      ],
+      "rough_age_hours_mean": 1.2,
+      "ap_ratio": 0.179,
+      "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; likely released within 2 hours."
+    }
+  },
+  "pixel_dimensions": [
+    512,
+    512
+  ],
+  "mask_artifact": "segmented_mask.png",
+  "geojson_artifact": "spill_polygons.geojson"
+}

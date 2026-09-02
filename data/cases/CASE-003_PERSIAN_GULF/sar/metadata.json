@@ -1,0 +1,19 @@
+{
+  "sensor": "Sentinel-1B C-SAR",
+  "polarization": "VV (Interferometric Wide Swath)",
+  "spatial_resolution_m": 10.0,
+  "dimensions": [
+    512,
+    512
+  ],
+  "calibration": "Sigma0 (dB)",
+  "mean_sea_backscatter_db": -12.0,
+  "spill_contrast_db": -11.5,
+  "acquisition_time": "2026-08-25T14:00:00Z",
+  "bbox": [
+    26.2,
+    55.4,
+    27.0,
+    56.5
+  ]
+}

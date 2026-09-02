@@ -1,0 +1,443 @@
+[
+  {
+    "mmsi": 538009871,
+    "imo": 9412034,
+    "vessel_name": "MT Ocean Phantom",
+    "vessel_type": "Tanker - Crude Oil",
+    "is_suspect_seed": true,
+    "composite_score": 44.7,
+    "verdict": "MEDIUM PLAUSIBILITY",
+    "verdict_badge": "CANDIDATE",
+    "verdict_color": "#F1C40F",
+    "scorecard": {
+      "proximity": {
+        "score": 37.7,
+        "weight": 0.35,
+        "min_dist_km": 4.888
+      },
+      "alignment": {
+        "score": 85.0,
+        "weight": 0.2,
+        "avg_cog_deg": 42.2,
+        "points_in_window": 9,
+        "note": "Track heading 42\u00b0 aligns directly with origin coordinates."
+      },
+      "speed_anomaly": {
+        "score": 15.0,
+        "weight": 0.2,
+        "avg_speed_knots": 13.7,
+        "min_speed_in_window_knots": 14.7,
+        "implied_gap_speed_knots": null,
+        "speed_drop_pct": 0.0,
+        "note": "Consistent transit speed (avg 13.7 kts, min 14.7 kts)."
+      },
+      "ais_gap": {
+        "score": 10.0,
+        "weight": 0.15,
+        "max_gap_minutes": 10.0,
+        "gap_during_origin_window": false,
+        "gap_span": null,
+        "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+      },
+      "vessel_type": {
+        "score": 100.0,
+        "weight": 0.1,
+        "risk_tier": "High Hydrocarbon Capacity",
+        "note": "Crude / Chemical Tanker"
+      }
+    },
+    "rank": 1
+  },
+  {
+    "mmsi": 900022222,
+    "imo": 9002714,
+    "vessel_name": "Al-Mirqab",
+    "vessel_type": "Tanker - Crude Oil",
+    "is_suspect_seed": false,
+    "composite_score": 31.5,
+    "verdict": "EXONERATED / PASSING TRAFFIC",
+    "verdict_badge": "CLEARED",
+    "verdict_color": "#2ECC71",
+    "scorecard": {
+      "proximity": {
+        "score": 0.0,
+        "weight": 0.35,
+        "min_dist_km": 71.596
+      },
+      "alignment": {
+        "score": 85.0,
+        "weight": 0.2,
+        "avg_cog_deg": 285.0,
+        "points_in_window": 9,
+        "note": "Track heading 285\u00b0 aligns directly with origin coordinates."
+      },
+      "speed_anomaly": {
+        "score": 15.0,
+        "weight": 0.2,
+        "avg_speed_knots": 13.6,
+        "min_speed_in_window_knots": 13.8,
+        "implied_gap_speed_knots": null,
+        "speed_drop_pct": 0.0,
+        "note": "Consistent transit speed (avg 13.6 kts, min 13.8 kts)."
+      },
+      "ais_gap": {
+        "score": 10.0,
+        "weight": 0.15,
+        "max_gap_minutes": 10.0,
+        "gap_during_origin_window": false,
+        "gap_span": null,
+        "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+      },
+      "vessel_type": {
+        "score": 100.0,
+        "weight": 0.1,
+        "risk_tier": "High Hydrocarbon Capacity",
+        "note": "Crude / Chemical Tanker"
+      }
+    },
+    "rank": 2
+  },
+  {
+    "mmsi": 900066666,
+    "imo": 9008142,
+    "vessel_name": "Maersk Bintan",
+    "vessel_type": "Tanker - Crude Oil",
+    "is_suspect_seed": false,
+    "composite_score": 31.5,
+    "verdict": "EXONERATED / PASSING TRAFFIC",
+    "verdict_badge": "CLEARED",
+    "verdict_color": "#2ECC71",
+    "scorecard": {
+      "proximity": {
+        "score": 0.0,
+        "weight": 0.35,
+        "min_dist_km": 97.426
+      },
+      "alignment": {
+        "score": 85.0,
+        "weight": 0.2,
+        "avg_cog_deg": 79.9,
+        "points_in_window": 9,
+        "note": "Track heading 80\u00b0 aligns directly with origin coordinates."
+      },
+      "speed_anomaly": {
+        "score": 15.0,
+        "weight": 0.2,
+        "avg_speed_knots": 13.6,
+        "min_speed_in_window_knots": 13.1,
+        "implied_gap_speed_knots": null,
+        "speed_drop_pct": 3.7,
+        "note": "Consistent transit speed (avg 13.6 kts, min 13.1 kts)."
+      },
+      "ais_gap": {
+        "score": 10.0,
+        "weight": 0.15,
+        "max_gap_minutes": 10.0,
+        "gap_during_origin_window": false,
+        "gap_span": null,
+        "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+      },
+      "vessel_type": {
+        "score": 100.0,
+        "weight": 0.1,
+        "risk_tier": "High Hydrocarbon Capacity",
+        "note": "Crude / Chemical Tanker"
+      }
+    },
+    "rank": 3
+  },
+  {
+    "mmsi": 900033333,
+    "imo": 9004071,
+    "vessel_name": "Silver Falcon",
+    "vessel_type": "Cargo - Container Ship",
+    "is_suspect_seed": false,
+    "composite_score": 29.0,
+    "verdict": "EXONERATED / PASSING TRAFFIC",
+    "verdict_badge": "CLEARED",
+    "verdict_color": "#2ECC71",
+    "scorecard": {
+      "proximity": {
+        "score": 0.0,
+        "weight": 0.35,
+        "min_dist_km": 74.802
+      },
+      "alignment": {
+        "score": 85.0,
+        "weight": 0.2,
+        "avg_cog_deg": 110.4,
+        "points_in_window": 9,
+        "note": "Track heading 110\u00b0 aligns directly with origin coordinates."
+      },
+      "speed_anomaly": {
+        "score": 15.0,
+        "weight": 0.2,
+        "avg_speed_knots": 10.6,
+        "min_speed_in_window_knots": 10.3,
+        "implied_gap_speed_knots": null,
+        "speed_drop_pct": 3.5,
+        "note": "Consistent transit speed (avg 10.6 kts, min 10.3 kts)."
+      },
+      "ais_gap": {
+        "score": 10.0,
+        "weight": 0.15,
+        "max_gap_minutes": 10.0,
+        "gap_during_origin_window": false,
+        "gap_span": null,
+        "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+      },
+      "vessel_type": {
+        "score": 75.0,
+        "weight": 0.1,
+        "risk_tier": "Medium (Heavy Fuel Oil / Bilge)",
+        "note": "Commercial Cargo / Container Vessel"
+      }
+    },
+    "rank": 4
+  },
+  {
+    "mmsi": 900044444,
+    "imo": 9005428,
+    "vessel_name": "MV Atlantic Pioneer",
+    "vessel_type": "Tug / Service",
+    "is_suspect_seed": false,
+    "composite_score": 25.0,
+    "verdict": "EXONERATED / PASSING TRAFFIC",
+    "verdict_badge": "CLEARED",
+    "verdict_color": "#2ECC71",
+    "scorecard": {
+      "proximity": {
+        "score": 0.0,
+        "weight": 0.35,
+        "min_dist_km": 64.223
+      },
+      "alignment": {
+        "score": 85.0,
+        "weight": 0.2,
+        "avg_cog_deg": 120.5,
+        "points_in_window": 9,
+        "note": "Track heading 120\u00b0 aligns directly with origin coordinates."
+      },
+      "speed_anomaly": {
+        "score": 15.0,
+        "weight": 0.2,
+        "avg_speed_knots": 10.3,
+        "min_speed_in_window_knots": 9.9,
+        "implied_gap_speed_knots": null,
+        "speed_drop_pct": 3.8,
+        "note": "Consistent transit speed (avg 10.3 kts, min 9.9 kts)."
+      },
+      "ais_gap": {
+        "score": 10.0,
+        "weight": 0.15,
+        "max_gap_minutes": 10.0,
+        "gap_during_origin_window": false,
+        "gap_span": null,
+        "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+      },
+      "vessel_type": {
+        "score": 35.0,
+        "weight": 0.1,
+        "risk_tier": "Low-Medium",
+        "note": "Service / Tug Vessel"
+      }
+    },
+    "rank": 5
+  },
+  {
+    "mmsi": 900077777,
+    "imo": 9009499,
+    "vessel_name": "Ocean Guardian",
+    "vessel_type": "Tug / Service",
+    "is_suspect_seed": false,
+    "composite_score": 25.0,
+    "verdict": "EXONERATED / PASSING TRAFFIC",
+    "verdict_badge": "CLEARED",
+    "verdict_color": "#2ECC71",
+    "scorecard": {
+      "proximity": {
+        "score": 0.0,
+        "weight": 0.35,
+        "min_dist_km": 79.546
+      },
+      "alignment": {
+        "score": 85.0,
+        "weight": 0.2,
+        "avg_cog_deg": 106.2,
+        "points_in_window": 9,
+        "note": "Track heading 106\u00b0 aligns directly with origin coordinates."
+      },
+      "speed_anomaly": {
+        "score": 15.0,
+        "weight": 0.2,
+        "avg_speed_knots": 12.8,
+        "min_speed_in_window_knots": 12.3,
+        "implied_gap_speed_knots": null,
+        "speed_drop_pct": 4.0,
+        "note": "Consistent transit speed (avg 12.8 kts, min 12.3 kts)."
+      },
+      "ais_gap": {
+        "score": 10.0,
+        "weight": 0.15,
+        "max_gap_minutes": 10.0,
+        "gap_during_origin_window": false,
+        "gap_span": null,
+        "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+      },
+      "vessel_type": {
+        "score": 35.0,
+        "weight": 0.1,
+        "risk_tier": "Low-Medium",
+        "note": "Service / Tug Vessel"
+      }
+    },
+    "rank": 6
+  },
+  {
+    "mmsi": 900088888,
+    "imo": 9010856,
+    "vessel_name": "Stena Polaris",
+    "vessel_type": "Fishing Vessel",
+    "is_suspect_seed": false,
+    "composite_score": 23.0,
+    "verdict": "EXONERATED / PASSING TRAFFIC",
+    "verdict_badge": "CLEARED",
+    "verdict_color": "#2ECC71",
+    "scorecard": {
+      "proximity": {
+        "score": 0.0,
+        "weight": 0.35,
+        "min_dist_km": 74.11
+      },
+      "alignment": {
+        "score": 85.0,
+        "weight": 0.2,
+        "avg_cog_deg": 7.9,
+        "points_in_window": 9,
+        "note": "Track heading 8\u00b0 aligns directly with origin coordinates."
+      },
+      "speed_anomaly": {
+        "score": 15.0,
+        "weight": 0.2,
+        "avg_speed_knots": 14.3,
+        "min_speed_in_window_knots": 14.0,
+        "implied_gap_speed_knots": null,
+        "speed_drop_pct": 1.9,
+        "note": "Consistent transit speed (avg 14.3 kts, min 14.0 kts)."
+      },
+      "ais_gap": {
+        "score": 10.0,
+        "weight": 0.15,
+        "max_gap_minutes": 10.0,
+        "gap_during_origin_window": false,
+        "gap_span": null,
+        "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+      },
+      "vessel_type": {
+        "score": 15.0,
+        "weight": 0.1,
+        "risk_tier": "Low Capacity",
+        "note": "Fishing / Passenger / Small Craft"
+      }
+    },
+    "rank": 7
+  },
+  {
+    "mmsi": 900055555,
+    "imo": 9006785,
+    "vessel_name": "MT Neptune Horizon",
+    "vessel_type": "Fishing Vessel",
+    "is_suspect_seed": false,
+    "composite_score": 23.0,
+    "verdict": "EXONERATED / PASSING TRAFFIC",
+    "verdict_badge": "CLEARED",
+    "verdict_color": "#2ECC71",
+    "scorecard": {
+      "proximity": {
+        "score": 0.0,
+        "weight": 0.35,
+        "min_dist_km": 86.426
+      },
+      "alignment": {
+        "score": 85.0,
+        "weight": 0.2,
+        "avg_cog_deg": 252.6,
+        "points_in_window": 9,
+        "note": "Track heading 253\u00b0 aligns directly with origin coordinates."
+      },
+      "speed_anomaly": {
+        "score": 15.0,
+        "weight": 0.2,
+        "avg_speed_knots": 14.4,
+        "min_speed_in_window_knots": 14.0,
+        "implied_gap_speed_knots": null,
+        "speed_drop_pct": 2.8,
+        "note": "Consistent transit speed (avg 14.4 kts, min 14.0 kts)."
+      },
+      "ais_gap": {
+        "score": 10.0,
+        "weight": 0.15,
+        "max_gap_minutes": 10.0,
+        "gap_during_origin_window": false,
+        "gap_span": null,
+        "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+      },
+      "vessel_type": {
+        "score": 15.0,
+        "weight": 0.1,
+        "risk_tier": "Low Capacity",
+        "note": "Fishing / Passenger / Small Craft"
+      }
+    },
+    "rank": 8
+  },
+  {
+    "mmsi": 900000000,
+    "imo": 9000000,
+    "vessel_name": "Cosco Glory",
+    "vessel_type": "Passenger Ferry",
+    "is_suspect_seed": false,
+    "composite_score": 23.0,
+    "verdict": "EXONERATED / PASSING TRAFFIC",
+    "verdict_badge": "CLEARED",
+    "verdict_color": "#2ECC71",
+    "scorecard": {
+      "proximity": {
+        "score": 0.0,
+        "weight": 0.35,
+        "min_dist_km": 99.464
+      },
+      "alignment": {
+        "score": 85.0,
+        "weight": 0.2,
+        "avg_cog_deg": 108.2,
+        "points_in_window": 9,
+        "note": "Track heading 108\u00b0 aligns directly with origin coordinates."
+      },
+      "speed_anomaly": {
+        "score": 15.0,
+        "weight": 0.2,
+        "avg_speed_knots": 14.3,
+        "min_speed_in_window_knots": 14.0,
+        "implied_gap_speed_knots": null,
+        "speed_drop_pct": 2.1,
+        "note": "Consistent transit speed (avg 14.3 kts, min 14.0 kts)."
+      },
+      "ais_gap": {
+        "score": 10.0,
+        "weight": 0.15,
+        "max_gap_minutes": 10.0,
+        "gap_during_origin_window": false,
+        "gap_span": null,
+        "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+      },
+      "vessel_type": {
+        "score": 15.0,
+        "weight": 0.1,
+        "risk_tier": "Low Capacity",
+        "note": "Fishing / Passenger / Small Craft"
+      }
+    },
+    "rank": 9
+  }
+]

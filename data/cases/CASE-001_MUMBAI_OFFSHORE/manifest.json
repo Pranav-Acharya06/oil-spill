@@ -1,0 +1,43 @@
+{
+  "case_id": "CASE-001_MUMBAI_OFFSHORE",
+  "name": "Mumbai Offshore Crude Spill",
+  "region": "Arabian Sea / Mumbai High",
+  "description": "Seeded suspect vessel (MT Ocean Phantom) detected with AIS gap and sharp speed drop coinciding with Sentinel-1 SAR spill detection.",
+  "bbox": [
+    18.7,
+    72.2,
+    19.3,
+    72.85
+  ],
+  "target_timestamp": "2026-08-15T11:30:00Z",
+  "created_at": "2026-09-02T14:21:06.648867+00:00",
+  "updated_at": "2026-09-02T14:51:51.134740+00:00",
+  "status": "INITIALIZED",
+  "artifacts": {
+    "sar": [
+      "metadata.json",
+      "spill_polygons.geojson"
+    ],
+    "ocean": [
+      "currents.json"
+    ],
+    "wind": [
+      "wind.json"
+    ],
+    "ais": [
+      "vessel_records.json",
+      "vessel_tracks.json"
+    ],
+    "hindcast": [
+      "origin_window.json",
+      "hindcast_trajectories.json",
+      "forecast_trajectories.json"
+    ],
+    "results": [
+      "detection_summary.json",
+      "investigation_report.json",
+      "suspect_ranking.json",
+      "compatibility_report.json"
+    ]
+  }
+}

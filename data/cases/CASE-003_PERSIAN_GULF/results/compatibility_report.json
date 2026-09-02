@@ -1,0 +1,85 @@
+{
+  "case_id": "CASE-003_PERSIAN_GULF",
+  "timestamp": "2026-09-02T14:51:39.792184+00:00",
+  "overall_status": "READY",
+  "readiness_score": 100,
+  "checks": [
+    {
+      "name": "SAR Imagery Validation",
+      "check_name": "sar",
+      "status": "PASSED",
+      "message": "SAR imagery is available and readable.",
+      "details": {
+        "satellite": "Sentinel-1B C-SAR",
+        "polarization": "VV (Interferometric Wide Swath)",
+        "acquisition_time": "2026-08-25T14:00:00Z",
+        "resolution_meters": 10.0,
+        "dimensions": [
+          512,
+          512
+        ]
+      },
+      "issues": [],
+      "recommendations": []
+    },
+    {
+      "name": "Ocean Hydrodynamics (HYCOM) Validation",
+      "check_name": "ocean",
+      "status": "PASSED",
+      "message": "Ocean current data is available and readable.",
+      "details": {
+        "source": "HYCOM / Copernicus Marine Service (Global Analysis)",
+        "spatial_bounds": [
+          26.099999999999998,
+          55.3,
+          27.100000000000012,
+          56.59999999999992
+        ],
+        "time_coverage": "2026-08-25T08:00:00Z to 2026-08-26T02:00:00Z",
+        "frames_count": 19
+      },
+      "issues": [],
+      "recommendations": []
+    },
+    {
+      "name": "Atmospheric 10m Wind (ERA5) Validation",
+      "check_name": "wind",
+      "status": "PASSED",
+      "message": "Wind data is available and readable.",
+      "details": {
+        "source": "ECMWF ERA5 Reanalysis / GFS 0.25deg",
+        "spatial_bounds": [
+          26.099999999999998,
+          55.3,
+          27.100000000000012,
+          56.600000000000016
+        ],
+        "time_coverage": "2026-08-25T08:00:00Z to 2026-08-26T02:00:00Z",
+        "frames_count": 19
+      },
+      "issues": [],
+      "recommendations": []
+    },
+    {
+      "name": "AIS Vessel Traffic Validation",
+      "check_name": "ais",
+      "status": "PASSED",
+      "message": "AIS vessel tracks are available and readable.",
+      "details": {
+        "total_vessels_tracked": 10,
+        "seeded_suspect_present": true,
+        "vessel_names": [
+          "Cosco Glory",
+          "CMA CGM Integrity",
+          "Al-Mirqab",
+          "Silver Falcon",
+          "MV Atlantic Pioneer"
+        ]
+      },
+      "issues": [],
+      "recommendations": []
+    }
+  ],
+  "issues": [],
+  "recommendations": []
+}
