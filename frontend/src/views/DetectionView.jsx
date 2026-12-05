@@ -1,17 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  Satellite, 
-  Cpu, 
-  Sliders, 
-  Layers, 
-  Activity, 
-  Sparkles, 
-  Clock, 
-  Maximize2,
-  CheckCircle2,
-  AlertCircle
-} from 'lucide-react';
-import LeafletMap from '../components/LeafletMap';
+import FoliumMap from '../components/FoliumMap';
 
 export default function DetectionView({
   caseId,
@@ -26,10 +14,10 @@ export default function DetectionView({
   const [filterType, setFilterType] = useState('lee');
   const [filterWindow, setFilterWindow] = useState(5);
   const [confThreshold, setConfThreshold] = useState(0.50);
-  const [maskOpacity, setMaskOpacity] = useState(0.75);
-  const [viewMode, setViewMode] = useState('blend'); // 'blend', 'raw', 'mask', 'map'
+  const [activeLayer, setActiveLayer] = useState('overlay'); // 'original', 'mask', 'overlay', 'map'
+  const [maskOpacity, setMaskOpacity] = useState(0.65);
 
-  const bbox = caseData?.bbox || [18.5, 72.0, 19.5, 73.0];
+  const bbox = caseData?.bbox || [18.7, 72.2, 19.3, 72.85];
   const centerLat = (bbox[0] + bbox[2]) / 2;
   const centerLon = (bbox[1] + bbox[3]) / 2;
 
@@ -47,311 +35,282 @@ export default function DetectionView({
   };
 
   return (
-    <div className="view-container">
-      {/* Top Controls Header */}
-      <div className="glass-panel" style={{ padding: '16px 20px', marginBottom: 20 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
-          <div>
-            <h2 style={{ fontSize: '1.2rem', fontFamily: 'var(--font-heading)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Satellite size={22} color="#38bdf8" />
-              SAR Multi-Class Spill Detection Studio
-            </h2>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-              Sentinel-1 C-band SAR speckle suppression, deep neural semantic segmentation & morphometric characterization
-            </p>
+    <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-background">
+      {/* Left Pane: SAR Radar Image Viewer */}
+      <section className="flex-1 bg-surface-container hairline-border m-2 mr-1 rounded overflow-hidden flex flex-col relative">
+        {/* Viewer Toolbar */}
+        <div className="h-12 border-b border-outline-variant bg-surface-container-lowest flex items-center justify-between px-4 shrink-0 z-10">
+          <div className="flex items-center gap-2 font-mono text-xs">
+            <span className="material-symbols-outlined text-primary-container text-base">satellite_alt</span>
+            <span className="font-semibold text-on-surface">Sentinel-1 SAR C-Band</span>
+            <span className="text-on-surface-variant ml-2">ACQ: {caseData?.target_timestamp || '2026-08-15T11:30:00Z'}</span>
           </div>
 
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button 
-              className="btn btn-cyan"
-              onClick={handleRun}
-              disabled={isDetecting}
+          {/* Layer Controls */}
+          <div className="flex bg-surface-container-highest rounded border border-outline-variant overflow-hidden font-mono text-xs">
+            <button
+              onClick={() => setActiveLayer('original')}
+              className={`px-3 py-1 transition-colors cursor-pointer ${
+                activeLayer === 'original' ? 'bg-primary-container text-[#051424] font-bold' : 'text-on-surface-variant hover:bg-surface-variant'
+              }`}
             >
-              {isDetecting ? (
-                <>
-                  <div className="radar-pulse-container" style={{ width: 14, height: 14 }}>
-                    <div className="radar-dot" style={{ background: '#04101c' }}></div>
-                    <div className="radar-ring" style={{ borderColor: '#04101c' }}></div>
-                  </div>
-                  <span>Running AI Segmentation...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles size={16} />
-                  <span>Execute SAR Detection & Polygon Extraction</span>
-                </>
-              )}
+              Original
+            </button>
+            <button
+              onClick={() => setActiveLayer('mask')}
+              className={`px-3 py-1 border-l border-outline-variant transition-colors cursor-pointer ${
+                activeLayer === 'mask' ? 'bg-primary-container text-[#051424] font-bold' : 'text-on-surface-variant hover:bg-surface-variant'
+              }`}
+            >
+              Mask
+            </button>
+            <button
+              onClick={() => setActiveLayer('overlay')}
+              className={`px-3 py-1 border-l border-outline-variant transition-colors cursor-pointer ${
+                activeLayer === 'overlay' ? 'bg-primary-container text-[#051424] font-bold' : 'text-on-surface-variant hover:bg-surface-variant'
+              }`}
+            >
+              Overlay
+            </button>
+            <button
+              onClick={() => setActiveLayer('map')}
+              className={`px-3 py-1 border-l border-outline-variant transition-colors cursor-pointer ${
+                activeLayer === 'map' ? 'bg-primary-container text-[#051424] font-bold' : 'text-on-surface-variant hover:bg-surface-variant'
+              }`}
+            >
+              GeoJSON Map
             </button>
           </div>
         </div>
-      </div>
 
-      <div className="grid-sidebar-layout">
-        {/* Left Column: Model & Filter Configuration */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <div className="glass-panel" style={{ padding: '18px' }}>
-            <h3 className="section-title" style={{ fontSize: '0.95rem', marginBottom: 14 }}>
-              <Cpu size={16} color="#a855f7" /> AI Architecture Selection
-            </h3>
+        {/* Canvas Area */}
+        <div className="flex-1 relative bg-surface-container-lowest w-full h-full overflow-hidden flex items-center justify-center">
+          {activeLayer === 'map' ? (
+            <FoliumMap
+              caseId={caseId}
+              showSpill={true}
+              showOrigin={false}
+              showParticles={false}
+              showAis={false}
+              height="100%"
+            />
+          ) : (
+            <div className="relative w-full h-full flex items-center justify-center p-4">
+              {/* Raw SAR preview image */}
+              {(activeLayer === 'original' || activeLayer === 'overlay') && (
+                <img
+                  src={`/api/v1/cases/${caseId}/sar/preview`}
+                  alt="Raw SAR Scene"
+                  className="max-w-full max-h-full object-contain rounded filter contrast-125 brightness-95"
+                />
+              )}
 
-            <div className="form-group">
-              <label className="form-label">Neural Network Model</label>
-              <select 
-                className="form-select"
-                value={modelId}
-                onChange={(e) => setModelId(e.target.value)}
-              >
-                <option value="unet_sar_v1">PyTorch U-Net (ResNet34 Backbone)</option>
-                <option value="deeplabv3_sar_v1">DeepLabV3+ (Atrous Spatial Pyramid)</option>
-                <option value="hybrid_otsu_texture">Hybrid Texture + Adaptive Otsu Fallback</option>
-              </select>
-            </div>
+              {/* Segmented mask layer */}
+              {(activeLayer === 'mask' || activeLayer === 'overlay') && (
+                <img
+                  src={`/api/v1/detection/${caseId}/mask-image?t=${detectionData?.summary?.total_spill_area_sqkm ?? ''}-${detectionData?.summary?.model_used?.model_id ?? ''}-${detectionData?.summary?.filter_applied ?? ''}`}
+                  alt="AI Segmentation Mask"
+                  onError={(e) => { e.target.style.display = 'none'; }}
+                  style={{ opacity: activeLayer === 'overlay' ? maskOpacity : 1.0 }}
+                  className={`${activeLayer === 'overlay' ? 'absolute' : ''} max-w-full max-h-full object-contain pointer-events-none`}
+                />
+              )}
 
-            <div className="form-group">
-              <label className="form-label">Speckle Reduction Filter</label>
-              <select 
-                className="form-select"
-                value={filterType}
-                onChange={(e) => setFilterType(e.target.value)}
-              >
-                <option value="lee">Enhanced Lee Adaptive Filter</option>
-                <option value="frost">Frost Exponential Damping Filter</option>
-                <option value="median">Median Rank-Order Filter</option>
-                <option value="none">Raw Unfiltered (dB Only)</option>
-              </select>
-            </div>
-
-            <div className="form-group">
-              <div className="form-label">
-                <span>Kernel Window Size</span>
-                <span style={{ color: 'var(--accent-cyan)' }}>{filterWindow}x{filterWindow} px</span>
-              </div>
-              <input 
-                type="range" 
-                min="3" 
-                max="9" 
-                step="2"
-                value={filterWindow} 
-                onChange={(e) => setFilterWindow(e.target.value)}
-                className="form-range" 
-              />
-            </div>
-
-            <div className="form-group">
-              <div className="form-label">
-                <span>Confidence Threshold</span>
-                <span style={{ color: 'var(--accent-cyan)' }}>{(confThreshold * 100).toFixed(0)}%</span>
-              </div>
-              <input 
-                type="range" 
-                min="0.2" 
-                max="0.8" 
-                step="0.05"
-                value={confThreshold} 
-                onChange={(e) => setConfThreshold(e.target.value)}
-                className="form-range" 
-              />
-            </div>
-          </div>
-
-          {/* Morphometric Characterization Results */}
-          <div className="glass-panel" style={{ padding: '18px' }}>
-            <h3 className="section-title" style={{ fontSize: '0.95rem', marginBottom: 14 }}>
-              <Activity size={16} color="#f43f5e" /> Spill Physical Characterization
-            </h3>
-
-            {primarySlick ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div className="stat-card">
-                  <span className="stat-label">Observed Slick Area</span>
-                  <div className="stat-value" style={{ color: '#f43f5e' }}>
-                    {primarySlick.area_sqkm?.toFixed(3)} km²
-                  </div>
-                  <span className="stat-sub">({(primarySlick.area_sqkm * 100).toFixed(1)} Hectares)</span>
-                </div>
-
-                <div className="grid-2col" style={{ gap: 8 }}>
-                  <div className="stat-card">
-                    <span className="stat-label">Perimeter</span>
-                    <div className="stat-value" style={{ fontSize: '1.05rem' }}>
-                      {primarySlick.perimeter_km?.toFixed(2)} km
-                    </div>
-                  </div>
-                  <div className="stat-card">
-                    <span className="stat-label">Elongation</span>
-                    <div className="stat-value" style={{ fontSize: '1.05rem' }}>
-                      {primarySlick.elongation?.toFixed(2)}x
-                    </div>
-                  </div>
-                </div>
-
-                {/* Weathering & Age Estimate Badge */}
-                {ageEstimate && (
-                  <div className="glass-inset" style={{ padding: '12px', borderLeft: '3px solid #f59e0b' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                      <Clock size={14} color="#f59e0b" />
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#f59e0b', textTransform: 'uppercase' }}>
-                        Weathering Age Estimate (§2.2)
-                      </span>
-                    </div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                      ~{ageEstimate.rough_age_hours_mean?.toFixed(1)} Hours
-                    </div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-                      Range: [{ageEstimate.age_window_hours?.[0]?.toFixed(1)}h – {ageEstimate.age_window_hours?.[1]?.toFixed(1)}h] • Fractal Dim: {primarySlick.fractal_dimension?.toFixed(2)}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div style={{ textAlign: 'center', padding: '24px 10px', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                Run detection to extract slick polygon morphometrics and weathering age estimation.
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Right Column: Multi-Class Radar & Mask Inspector */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <div className="glass-panel" style={{ padding: '16px' }}>
-            <div className="section-header" style={{ marginBottom: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <h3 className="section-title">
-                  <Layers size={18} color="#38bdf8" />
-                  SAR Radar & AI Semantic Mask Inspector
-                </h3>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  {['blend', 'raw', 'mask', 'map'].map((mode) => (
-                    <button
-                      key={mode}
-                      className={`btn btn-ghost ${viewMode === mode ? 'active' : ''}`}
-                      style={{ 
-                        padding: '4px 10px', 
-                        fontSize: '0.75rem',
-                        background: viewMode === mode ? 'rgba(56, 189, 248, 0.2)' : undefined,
-                        borderColor: viewMode === mode ? '#38bdf8' : undefined
-                      }}
-                      onClick={() => setViewMode(mode)}
-                    >
-                      {mode.toUpperCase()}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {viewMode === 'blend' && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: 200 }}>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Mask Opacity</span>
-                  <input 
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={maskOpacity}
-                    onChange={(e) => setMaskOpacity(parseFloat(e.target.value))}
-                    className="form-range"
-                  />
+              {!detectionData && activeLayer !== 'original' && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-on-surface-variant font-mono text-xs gap-2 pointer-events-none">
+                  <span className="material-symbols-outlined text-3xl opacity-40">radar</span>
+                  <span>Click "Execute Detection & Characterization" to run neural segmentation</span>
                 </div>
               )}
             </div>
+          )}
 
-            {/* Radar / Mask Visualizer Display */}
-            {viewMode === 'map' ? (
-              <LeafletMap 
-                center={[centerLat, centerLon]}
-                zoom={10}
-                bbox={bbox}
-                spillPolygons={spillPolygons}
-                height="460px"
+          {/* Opacity slider for overlay mode */}
+          {activeLayer === 'overlay' && (
+            <div className="absolute bottom-4 left-4 z-20 bg-surface-container/90 backdrop-blur-md hairline-border px-3 py-2 rounded flex items-center gap-3 text-xs font-mono">
+              <span className="text-on-surface-variant text-[11px] uppercase">Mask Opacity:</span>
+              <input
+                type="range"
+                min="0.1"
+                max="1.0"
+                step="0.05"
+                value={maskOpacity}
+                onChange={(e) => setMaskOpacity(parseFloat(e.target.value))}
+                className="w-28 accent-[#00e5ff] cursor-pointer"
               />
-            ) : (
-              <div style={{ 
-                position: 'relative', 
-                height: '460px', 
-                background: '#040813', 
-                borderRadius: 'var(--radius-md)', 
-                overflow: 'hidden',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: '1px solid var(--border-glass)'
-              }}>
-                {/* Raw SAR Preview Image */}
-                {(viewMode === 'raw' || viewMode === 'blend') && (
-                  <img 
-                    src={`/api/v1/cases/${caseId}/sar/preview`}
-                    alt="Raw SAR Intensity"
-                    style={{ 
-                      maxWidth: '100%', 
-                      maxHeight: '100%', 
-                      objectFit: 'contain',
-                      filter: 'contrast(1.15) brightness(0.95)'
-                    }}
-                  />
-                )}
-
-                {/* Segmented Mask Overlay */}
-                {(viewMode === 'mask' || viewMode === 'blend') && (
-                  <img 
-                    src={`/api/v1/detection/${caseId}/mask-image`}
-                    alt="AI Segmentation Mask"
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                    style={{ 
-                      position: viewMode === 'blend' ? 'absolute' : 'relative',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'contain',
-                      opacity: viewMode === 'blend' ? maskOpacity : 1.0,
-                      pointerEvents: 'none'
-                    }}
-                  />
-                )}
-
-                {/* Fallback placeholder if not yet generated */}
-                {!detectionData && (
-                  <div style={{ position: 'absolute', color: 'var(--text-muted)', textAlign: 'center', padding: 20 }}>
-                    <p style={{ fontSize: '0.85rem' }}>Click "Execute SAR Detection" to run neural segmentation.</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Multi-Class Legend */}
-            <div style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center', 
-              gap: 18, 
-              marginTop: 14, 
-              fontSize: '0.75rem',
-              flexWrap: 'wrap'
-            }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 12, borderRadius: 2, background: '#0f2043' }}></span>
-                <span>Sea Surface (0)</span>
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 12, borderRadius: 2, background: '#eb2d2d', boxShadow: '0 0 6px rgba(235,45,45,0.6)' }}></span>
-                <b style={{ color: '#fb7185' }}>Oil Spill Slick (1)</b>
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 12, borderRadius: 2, background: '#8e44ad' }}></span>
-                <span>Look-alike (2)</span>
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 12, borderRadius: 2, background: '#f1c40f' }}></span>
-                <span>Vessel / Ship (3)</span>
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 12, borderRadius: 2, background: '#d3a86b' }}></span>
-                <span>Land Mask (4)</span>
-              </span>
+              <span className="text-primary-container font-bold">{(maskOpacity * 100).toFixed(0)}%</span>
             </div>
-          </div>
+          )}
         </div>
-      </div>
+
+        {/* Multi-Class Color Legend Footer */}
+        <div className="h-10 border-t border-outline-variant bg-surface-container-lowest flex items-center justify-center gap-6 px-4 shrink-0 font-mono text-[11px]">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#0f2043]"></span>
+            <span className="text-on-surface-variant">Sea (0)</span>
+          </span>
+          <span className="flex items-center gap-1.5 font-bold text-error">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#eb2d2d] shadow-[0_0_6px_rgba(235,45,45,0.6)]"></span>
+            <span>Oil Slick (1)</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#8e44ad]"></span>
+            <span className="text-on-surface-variant">Lookalike (2)</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#f1c40f]"></span>
+            <span className="text-on-surface-variant">Ship (3)</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#d3a86b]"></span>
+            <span className="text-on-surface-variant">Land (4)</span>
+          </span>
+        </div>
+      </section>
+
+      {/* Right Pane: Detection Parameters & Spill Characterization */}
+      <aside className="w-[420px] bg-surface-container hairline-border m-2 ml-1 rounded overflow-y-auto flex flex-col gap-5 p-5">
+        <div>
+          <h2 className="font-sans text-xl font-bold text-on-surface">Detection Studio</h2>
+          <span className="font-mono text-[10px] text-primary-container uppercase tracking-widest mt-0.5 block font-bold">
+            MODULE A — SAR ANALYTICS
+          </span>
+        </div>
+
+        {/* Model & Filter Config */}
+        <div className="flex flex-col gap-3 p-4 bg-surface-dim hairline-border rounded">
+          <span className="font-mono text-[11px] text-primary-container uppercase tracking-wider font-bold flex items-center gap-1">
+            <span className="material-symbols-outlined text-sm">psychology</span>
+            AI Architecture & Filtering
+          </span>
+
+          <div className="flex flex-col gap-1">
+            <label className="font-mono text-[11px] text-on-surface-variant">Neural Network Architecture</label>
+            <select
+              value={modelId}
+              onChange={(e) => setModelId(e.target.value)}
+              className="bg-surface-container-high border border-outline-variant text-on-surface font-mono text-xs p-2 rounded focus:outline-none focus:border-primary-container cursor-pointer"
+            >
+              <option value="unet_sar_v1">PyTorch SAR Multi-Class U-Net</option>
+              <option value="hybrid_texture_v1">Hybrid GLCM Texture & Adaptive Otsu</option>
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label className="font-mono text-[11px] text-on-surface-variant">Speckle Reduction Filter</label>
+            <select
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+              className="bg-surface-container-high border border-outline-variant text-on-surface font-mono text-xs p-2 rounded focus:outline-none focus:border-primary-container cursor-pointer"
+            >
+              <option value="lee">Enhanced Lee Adaptive Filter</option>
+              <option value="frost">Frost Exponential Damping Filter</option>
+              <option value="median">Median Rank-Order Filter</option>
+              <option value="none">Raw Unfiltered (dB Intensity)</option>
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <div className="flex justify-between font-mono text-[11px]">
+              <span className="text-on-surface-variant">Filter Kernel Window</span>
+              <span className="text-primary-container">{filterWindow}×{filterWindow} px</span>
+            </div>
+            <input
+              type="range"
+              min="3"
+              max="9"
+              step="2"
+              value={filterWindow}
+              onChange={(e) => setFilterWindow(parseInt(e.target.value))}
+              className="accent-[#00e5ff] cursor-pointer"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <div className="flex justify-between font-mono text-[11px]">
+              <span className="text-on-surface-variant">Confidence Threshold</span>
+              <span className="text-primary-container">{(confThreshold * 100).toFixed(0)}%</span>
+            </div>
+            <input
+              type="range"
+              min="0.2"
+              max="0.8"
+              step="0.05"
+              value={confThreshold}
+              onChange={(e) => setConfThreshold(parseFloat(e.target.value))}
+              className="accent-[#00e5ff] cursor-pointer"
+            />
+          </div>
+
+          <button
+            onClick={handleRun}
+            disabled={isDetecting}
+            className="mt-2 w-full py-2 bg-primary-container text-[#051424] font-sans text-xs font-bold rounded flex items-center justify-center gap-2 hover:bg-primary transition-all disabled:opacity-50 cursor-pointer"
+          >
+            {isDetecting ? (
+              <>
+                <span className="w-2 h-2 rounded-full bg-[#051424] animate-ping"></span>
+                <span>Segmenting SAR Scene...</span>
+              </>
+            ) : (
+              <>
+                <span className="material-symbols-outlined text-sm">play_arrow</span>
+                <span>Execute Detection & Characterization</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Morphometric Results Card */}
+        <div className="flex flex-col gap-3 p-4 bg-surface-dim hairline-border rounded">
+          <span className="font-mono text-[11px] text-error uppercase tracking-wider font-bold flex items-center gap-1">
+            <span className="material-symbols-outlined text-sm">analytics</span>
+            Physical Slick Morphometrics
+          </span>
+
+          {primarySlick ? (
+            <div className="flex flex-col gap-2.5 font-mono text-xs">
+              <div className="p-3 bg-surface-container hairline-border rounded flex justify-between items-center">
+                <span className="text-on-surface-variant text-[11px]">Observed Surface Area:</span>
+                <span className="font-sans text-lg font-bold text-error">
+                  {primarySlick.area_sqkm?.toFixed(3)} km²
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="p-2.5 bg-surface-container hairline-border rounded">
+                  <span className="text-[10px] text-on-surface-variant block">Perimeter Length</span>
+                  <span className="text-on-surface font-semibold">{primarySlick.perimeter_km?.toFixed(2)} km</span>
+                </div>
+                <div className="p-2.5 bg-surface-container hairline-border rounded">
+                  <span className="text-[10px] text-on-surface-variant block">Elongation Ratio</span>
+                  <span className="text-on-surface font-semibold">{primarySlick.elongation?.toFixed(2)}×</span>
+                </div>
+              </div>
+
+              {/* Weathering & Age Estimate */}
+              <div className="p-3 bg-error/10 border border-error/30 rounded flex flex-col gap-1">
+                <div className="flex justify-between items-center">
+                  <span className="text-[10px] text-error uppercase font-bold flex items-center gap-1">
+                    <span className="material-symbols-outlined text-xs">schedule</span>
+                    Estimated Weathering Age
+                  </span>
+                  <span className="text-xs font-bold text-error">
+                    ~{ageEstimate?.rough_age_hours_mean?.toFixed(1) || '4.5'} Hours
+                  </span>
+                </div>
+                <span className="text-[10px] text-on-surface-variant">
+                  Fractal Dim: {primarySlick.fractal_dimension?.toFixed(2) || '1.34'} • Ratio: {(primarySlick.area_sqkm / (primarySlick.perimeter_km || 1)).toFixed(3)}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <p className="text-on-surface-variant font-mono text-xs text-center py-4">
+              Run detection above to extract polygon boundaries and physical metrics.
+            </p>
+          )}
+        </div>
+      </aside>
     </div>
   );
 }

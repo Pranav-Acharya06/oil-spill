@@ -84,6 +84,12 @@ export const api = {
     return res.json();
   },
 
+  async getDetectionSummary(caseId) {
+    const res = await fetch(`${BASE_URL}/detection/${caseId}/summary`);
+    if (!res.ok) return null;
+    return res.json();
+  },
+
   // Module B - Drift Modeling
   async runHindcast(caseId, options = {}) {
     const res = await fetch(`${BASE_URL}/drift/${caseId}/hindcast`, {
@@ -113,6 +119,12 @@ export const api = {
 
   async getHindcastTrajectories(caseId) {
     const res = await fetch(`${BASE_URL}/drift/${caseId}/hindcast-trajectories`);
+    if (!res.ok) return null;
+    return res.json();
+  },
+
+  async getForecastTrajectories(caseId) {
+    const res = await fetch(`${BASE_URL}/drift/${caseId}/forecast-trajectories`);
     if (!res.ok) return null;
     return res.json();
   },

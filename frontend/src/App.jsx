@@ -1,21 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { api } from './services/api';
-import Navbar from './components/Navbar';
-import PipelineStepper from './components/PipelineStepper';
-import PreFlightView from './views/PreFlightView';
+import Sidebar from './components/Sidebar';
+import TopHeader from './components/TopHeader';
+import DashboardView from './views/DashboardView';
+import WorkspaceView from './views/WorkspaceView';
 import DetectionView from './views/DetectionView';
 import DriftView from './views/DriftView';
 import AttributionView from './views/AttributionView';
 import DossierView from './views/DossierView';
+import SystemStatusView from './views/SystemStatusView';
 
 export default function App() {
   const [cases, setCases] = useState([]);
   const [selectedCaseId, setSelectedCaseId] = useState('CASE-001_MUMBAI_OFFSHORE');
-  const [activeTab, setActiveTab] = useState('preflight');
+  const [activeTab, setActiveTab] = useState('dashboard');
 
   // Case Data State
   const [caseData, setCaseData] = useState(null);
-  const [validationReport, setValidationReport] = useState(null);
   const [sarMetadata, setSarMetadata] = useState(null);
   const [aisTracks, setAisTracks] = useState(null);
   const [oceanCurrents, setOceanCurrents] = useState(null);
@@ -33,35 +34,23 @@ export default function App() {
   const [selectedVesselMmsi, setSelectedVesselMmsi] = useState(null);
 
   // Loading States
-  const [isValidating, setIsValidating] = useState(false);
   const [isDetecting, setIsDetecting] = useState(false);
   const [isHindcasting, setIsHindcasting] = useState(false);
   const [isForecasting, setIsForecasting] = useState(false);
   const [isAttributing, setIsAttributing] = useState(false);
   const [isRunningPipeline, setIsRunningPipeline] = useState(false);
 
-  // Initial Load: Cases
-  useEffect(() => {
-    api.listCases()
-      .then((data) => {
-        if (data && data.length > 0) {
-          setCases(data);
-          if (!selectedCaseId) {
-            setSelectedCaseId(data[0].case_id);
-          }
-        }
-      })
-      .catch((err) => console.error('Failed to load cases:', err));
-  }, []);
-
-  // Load Case Details whenever selectedCaseId changes
-  useEffect(() => {
-    if (!selectedCaseId) return;
-
-    loadCaseData(selectedCaseId);
-  }, [selectedCaseId]);
-
   const loadCaseData = async (caseId) => {
+    setDetectionData(null);
+    setSpillPolygons(null);
+    setOriginWindow(null);
+    setHindcastData(null);
+    setForecastData(null);
+    setSuspects([]);
+    setPrimarySuspect(null);
+    setSelectedVesselMmsi(null);
+    setReport(null);
+
     try {
       const [c, ais, currents, wind, meta] = await Promise.all([
         api.getCase(caseId).catch(() => null),
@@ -77,22 +66,30 @@ export default function App() {
       setWindData(wind);
       setSarMetadata(meta);
 
-      // Check for existing artifacts in results/
-      const [poly, origin, hindcast, susp, rep] = await Promise.all([
+      // Check for existing artifacts in results/ and hindcast/
+      const [detSummary, poly, origin, hindcast, forecast, susp, rep] = await Promise.all([
+        api.getDetectionSummary(caseId).catch(() => null),
         api.getSpillPolygons(caseId).catch(() => null),
         api.getOriginWindow(caseId).catch(() => null),
         api.getHindcastTrajectories(caseId).catch(() => null),
+        api.getForecastTrajectories(caseId).catch(() => null),
         api.getSuspects(caseId).catch(() => null),
         api.getReport(caseId).catch(() => null)
       ]);
 
+      setDetectionData(detSummary ? { status: 'SUCCESS', summary: detSummary, polygons: poly } : null);
       setSpillPolygons(poly);
       setOriginWindow(origin);
       setHindcastData(hindcast);
+      setForecastData(forecast);
       if (susp && susp.length > 0) {
         setSuspects(susp);
         setPrimarySuspect(susp[0]);
         setSelectedVesselMmsi(susp[0].mmsi);
+      } else {
+        setSuspects([]);
+        setPrimarySuspect(null);
+        setSelectedVesselMmsi(null);
       }
       setReport(rep);
 
@@ -101,30 +98,31 @@ export default function App() {
     }
   };
 
-  // Module 0 Action: Run Validation
-  const handleRunValidation = async () => {
-    if (!selectedCaseId) return;
-    setIsValidating(true);
-    try {
-      const rep = await api.validateCase(selectedCaseId);
-      setValidationReport(rep);
-    } catch (err) {
-      console.error('Validation error:', err);
-    } finally {
-      setIsValidating(false);
-    }
-  };
+  // Initial Load: Cases
+  useEffect(() => {
+    api.listCases()
+      .then((data) => {
+        if (data && data.length > 0) {
+          setCases(data);
+        }
+      })
+      .catch((err) => console.error('Failed to list cases:', err));
+  }, []);
 
-  // Module A Action: Run Detection
+  // Load Case Details whenever selectedCaseId changes
+  useEffect(() => {
+    if (!selectedCaseId) return;
+    loadCaseData(selectedCaseId);
+  }, [selectedCaseId]);
+
+  // Module A: Detection
   const handleRunDetection = async (options = {}) => {
     if (!selectedCaseId) return;
     setIsDetecting(true);
     try {
       const res = await api.runDetection(selectedCaseId, options);
       setDetectionData(res);
-      if (res.polygons) {
-        setSpillPolygons(res.polygons);
-      }
+      if (res.polygons) setSpillPolygons(res.polygons);
     } catch (err) {
       console.error('Detection error:', err);
     } finally {
@@ -132,16 +130,14 @@ export default function App() {
     }
   };
 
-  // Module B Action: Run Backward Hindcast
+  // Module B: Backward Hindcast
   const handleRunHindcast = async (options = {}) => {
     if (!selectedCaseId) return;
     setIsHindcasting(true);
     try {
       const res = await api.runHindcast(selectedCaseId, options);
       setHindcastData(res);
-      if (res.origin_window) {
-        setOriginWindow(res.origin_window);
-      }
+      if (res.origin_window) setOriginWindow(res.origin_window);
     } catch (err) {
       console.error('Hindcast error:', err);
     } finally {
@@ -149,7 +145,7 @@ export default function App() {
     }
   };
 
-  // Module B Action: Run Forward Forecast
+  // Module B: Forward Forecast
   const handleRunForecast = async (options = {}) => {
     if (!selectedCaseId) return;
     setIsForecasting(true);
@@ -163,7 +159,7 @@ export default function App() {
     }
   };
 
-  // Module C Action: Run Attribution
+  // Module C: Attribution
   const handleRunAttribution = async (options = {}) => {
     if (!selectedCaseId) return;
     setIsAttributing(true);
@@ -174,7 +170,6 @@ export default function App() {
         setPrimarySuspect(res.primary_suspect || res.ranked_suspects[0]);
         setSelectedVesselMmsi((res.primary_suspect || res.ranked_suspects[0])?.mmsi);
       }
-      // Load updated report
       const rep = await api.getReport(selectedCaseId).catch(() => null);
       if (rep) setReport(rep);
     } catch (err) {
@@ -184,17 +179,16 @@ export default function App() {
     }
   };
 
-  // Auto-Run Full Pipeline from M0 to MC
+  // Auto-Run Full Pipeline across Modules
   const handleAutoRunPipeline = async () => {
     if (!selectedCaseId || isRunningPipeline) return;
     setIsRunningPipeline(true);
 
     try {
-      // Step 1: Validate
-      const valRes = await api.validateCase(selectedCaseId);
-      setValidationReport(valRes);
+      // 1. Validate
+      await api.validateCase(selectedCaseId);
 
-      // Step 2: Detection
+      // 2. Detection
       const detRes = await api.runDetection(selectedCaseId, {
         model_id: 'unet_sar_v1',
         filter_type: 'lee',
@@ -204,7 +198,7 @@ export default function App() {
       setDetectionData(detRes);
       if (detRes.polygons) setSpillPolygons(detRes.polygons);
 
-      // Step 3: Hindcast & Forecast
+      // 3. Hindcast & Forecast
       const hindRes = await api.runHindcast(selectedCaseId, { hindcast_hours: 5.0, num_particles: 80 });
       setHindcastData(hindRes);
       if (hindRes.origin_window) setOriginWindow(hindRes.origin_window);
@@ -212,7 +206,7 @@ export default function App() {
       const foreRes = await api.runForecast(selectedCaseId, { forecast_hours: 18.0, num_particles: 60 });
       setForecastData(foreRes);
 
-      // Step 4: Attribution
+      // 4. Attribution
       const attrRes = await api.runAttribution(selectedCaseId, {});
       if (attrRes.ranked_suspects) {
         setSuspects(attrRes.ranked_suspects);
@@ -220,7 +214,7 @@ export default function App() {
         setSelectedVesselMmsi((attrRes.primary_suspect || attrRes.ranked_suspects[0])?.mmsi);
       }
 
-      // Step 5: Report
+      // 5. Report
       const rep = await api.getReport(selectedCaseId).catch(() => null);
       if (rep) setReport(rep);
 
@@ -228,107 +222,142 @@ export default function App() {
       setActiveTab('attribution');
 
     } catch (err) {
-      console.error('Pipeline Auto-Run failed:', err);
+      console.error('Auto-Run Pipeline failed:', err);
     } finally {
       setIsRunningPipeline(false);
     }
   };
 
-  // Status flags for pipeline stepper
-  const pipelineStatus = {
-    validated: !!validationReport,
-    detected: !!detectionData || !!spillPolygons,
-    drift_computed: !!originWindow || !!hindcastData,
-    attributed: suspects.length > 0,
-    report_ready: !!report || !!primarySuspect
+  const getActiveTabTitle = () => {
+    switch (activeTab) {
+      case 'dashboard': return 'Surveillance Dashboard';
+      case 'workspace': return 'Investigation Workspace';
+      case 'detection': return 'SAR Detection Studio';
+      case 'drift': return 'Lagrangian Drift Analysis';
+      case 'attribution': return 'AIS Vessel Attribution';
+      case 'dossier': return 'Forensic Dossier Export';
+      case 'system': return 'System Status & Spatial Engine';
+      default: return '';
+    }
   };
 
   return (
-    <div className="app-container">
-      <Navbar
-        cases={cases}
-        selectedCaseId={selectedCaseId}
-        onSelectCase={setSelectedCaseId}
+    <div className="flex bg-background h-screen overflow-hidden text-on-background">
+      {/* SideNavBar */}
+      <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        onAutoRunPipeline={handleAutoRunPipeline}
-        isRunningPipeline={isRunningPipeline}
-        pipelineStatus={pipelineStatus}
+        caseId={selectedCaseId}
       />
 
-      <PipelineStepper 
-        status={pipelineStatus}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-      />
+      {/* Main Column */}
+      <div className="flex-1 flex flex-col h-screen overflow-hidden">
+        {/* TopAppBar */}
+        <TopHeader
+          cases={cases}
+          selectedCaseId={selectedCaseId}
+          onSelectCase={setSelectedCaseId}
+          isRunningPipeline={isRunningPipeline}
+          onAutoRunPipeline={handleAutoRunPipeline}
+          activeTabTitle={getActiveTabTitle()}
+        />
 
-      <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-        {activeTab === 'preflight' && (
-          <PreFlightView
-            caseData={caseData}
-            validationReport={validationReport}
-            onRunValidation={handleRunValidation}
-            isValidating={isValidating}
-            aisTracks={aisTracks}
-            oceanCurrents={oceanCurrents}
-            windData={windData}
-          />
-        )}
+        {/* Content Views Area */}
+        <main className="ml-[320px] pt-16 flex-1 h-[calc(100vh-64px)] overflow-hidden bg-background">
+          {activeTab === 'dashboard' && (
+            <DashboardView
+              cases={cases}
+              selectedCaseId={selectedCaseId}
+              onSelectCase={setSelectedCaseId}
+              onOpenWorkspace={() => setActiveTab('workspace')}
+              detectionData={detectionData}
+              suspects={suspects}
+              aisTracks={aisTracks}
+              report={report}
+            />
+          )}
 
-        {activeTab === 'detection' && (
-          <DetectionView
-            caseId={selectedCaseId}
-            caseData={caseData}
-            detectionData={detectionData}
-            onRunDetection={handleRunDetection}
-            isDetecting={isDetecting}
-            spillPolygons={spillPolygons}
-            sarMetadata={sarMetadata}
-          />
-        )}
+          {activeTab === 'workspace' && (
+            <WorkspaceView
+              caseId={selectedCaseId}
+              caseData={caseData}
+              aisTracks={aisTracks}
+              oceanCurrents={oceanCurrents}
+              windData={windData}
+              spillPolygons={spillPolygons}
+              originWindow={originWindow}
+              hindcastData={hindcastData}
+              forecastData={forecastData}
+              onNavigateToTab={setActiveTab}
+              onRunDetection={() => handleRunDetection()}
+              onRunHindcast={() => handleRunHindcast()}
+              onRunAttribution={() => handleRunAttribution()}
+              isDetecting={isDetecting}
+              isHindcasting={isHindcasting}
+              isAttributing={isAttributing}
+            />
+          )}
 
-        {activeTab === 'drift' && (
-          <DriftView
-            caseId={selectedCaseId}
-            caseData={caseData}
-            originWindow={originWindow}
-            hindcastData={hindcastData}
-            forecastData={forecastData}
-            spillPolygons={spillPolygons}
-            onRunHindcast={handleRunHindcast}
-            onRunForecast={handleRunForecast}
-            isHindcasting={isHindcasting}
-            isForecasting={isForecasting}
-          />
-        )}
+          {activeTab === 'detection' && (
+            <DetectionView
+              caseId={selectedCaseId}
+              caseData={caseData}
+              detectionData={detectionData}
+              onRunDetection={handleRunDetection}
+              isDetecting={isDetecting}
+              spillPolygons={spillPolygons}
+              sarMetadata={sarMetadata}
+            />
+          )}
 
-        {activeTab === 'attribution' && (
-          <AttributionView
-            caseId={selectedCaseId}
-            caseData={caseData}
-            suspects={suspects}
-            primarySuspect={primarySuspect}
-            originWindow={originWindow}
-            aisTracks={aisTracks}
-            spillPolygons={spillPolygons}
-            onRunAttribution={handleRunAttribution}
-            isAttributing={isAttributing}
-            selectedVesselMmsi={selectedVesselMmsi}
-            onSelectVessel={setSelectedVesselMmsi}
-          />
-        )}
+          {activeTab === 'drift' && (
+            <DriftView
+              caseId={selectedCaseId}
+              caseData={caseData}
+              originWindow={originWindow}
+              hindcastData={hindcastData}
+              forecastData={forecastData}
+              spillPolygons={spillPolygons}
+              onRunHindcast={handleRunHindcast}
+              onRunForecast={handleRunForecast}
+              isHindcasting={isHindcasting}
+              isForecasting={isForecasting}
+            />
+          )}
 
-        {activeTab === 'dossier' && (
-          <DossierView
-            caseId={selectedCaseId}
-            caseData={caseData}
-            report={report}
-            primarySuspect={primarySuspect}
-            originWindow={originWindow}
-            detectionData={detectionData}
-          />
-        )}
-      </main>
+          {activeTab === 'attribution' && (
+            <AttributionView
+              caseId={selectedCaseId}
+              caseData={caseData}
+              suspects={suspects}
+              primarySuspect={primarySuspect}
+              originWindow={originWindow}
+              aisTracks={aisTracks}
+              spillPolygons={spillPolygons}
+              onRunAttribution={handleRunAttribution}
+              isAttributing={isAttributing}
+              onNavigateToTab={setActiveTab}
+              selectedVesselMmsi={selectedVesselMmsi}
+              onSelectVessel={setSelectedVesselMmsi}
+            />
+          )}
+
+          {activeTab === 'dossier' && (
+            <DossierView
+              caseId={selectedCaseId}
+              caseData={caseData}
+              report={report}
+              primarySuspect={primarySuspect}
+              originWindow={originWindow}
+              detectionData={detectionData}
+            />
+          )}
+
+          {activeTab === 'system' && (
+            <SystemStatusView />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

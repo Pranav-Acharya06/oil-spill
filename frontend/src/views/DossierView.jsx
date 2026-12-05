@@ -1,16 +1,4 @@
 import React from 'react';
-import { 
-  FileText, 
-  Printer, 
-  Download, 
-  ShieldAlert, 
-  CheckCircle2, 
-  Clock, 
-  MapPin, 
-  FileCheck,
-  AlertTriangle,
-  Building2
-} from 'lucide-react';
 
 export default function DossierView({
   caseId,
@@ -23,6 +11,13 @@ export default function DossierView({
   const dossier = report?.dossier || report || {};
   const summary = detectionData?.summary || {};
   const primarySlick = summary?.primary_slick;
+  const incidentSummary = dossier?.incident_summary || {};
+  const observedAreaSqkm = primarySlick?.area_sqkm ?? incidentSummary?.total_spill_area_sqkm ?? null;
+  const scorecard = primarySuspect?.scorecard || {};
+  const getFactorScore = (key) => {
+    const val = scorecard?.[key]?.score ?? primarySuspect?.score_breakdown?.[key];
+    return typeof val === 'number' ? val.toFixed(1) : '0.0';
+  };
 
   const handlePrint = () => {
     window.print();
@@ -39,211 +34,225 @@ export default function DossierView({
   };
 
   return (
-    <div className="view-container">
+    <div className="p-6 flex flex-col gap-6 overflow-y-auto max-h-[calc(100vh-64px)] pb-16 font-sans">
       {/* Top Export Controls Bar */}
-      <div className="glass-panel no-print" style={{ padding: '16px 20px', marginBottom: 20 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
-          <div>
-            <h2 style={{ fontSize: '1.2rem', fontFamily: 'var(--font-heading)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 10 }}>
-              <FileText size={22} color="#38bdf8" />
-              Forensic Investigation Dossier & Legal Attribution Export
-            </h2>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-              Standardized maritime accident & environmental crime intelligence report formatted for coast guard and regulatory prosecution
-            </p>
-          </div>
+      <div className="flex justify-between items-center bg-surface-container hairline-border p-4 rounded no-print">
+        <div>
+          <h2 className="text-xl font-bold text-on-surface flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary-container">description</span>
+            Forensic Investigation Dossier & Legal Attribution Export
+          </h2>
+          <p className="font-mono text-xs text-on-surface-variant mt-0.5">
+            Standardized Maritime Intelligence Report Formatted for Coast Guard Prosecution
+          </p>
+        </div>
 
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button className="btn btn-ghost" onClick={handleDownloadJson}>
-              <Download size={16} />
-              <span>Export JSON Dossier</span>
-            </button>
-
-            <button className="btn btn-primary" onClick={handlePrint}>
-              <Printer size={16} />
-              <span>Print / Save PDF Dossier</span>
-            </button>
-          </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleDownloadJson}
+            className="px-3.5 py-1.5 bg-surface-container-high hover:bg-surface-variant border border-outline-variant text-on-surface font-mono text-xs font-semibold rounded flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-sm">download</span>
+            <span>Export JSON Dossier</span>
+          </button>
+          <button
+            onClick={handlePrint}
+            className="px-4 py-1.5 bg-primary-container text-[#051424] hover:bg-primary font-mono text-xs font-bold rounded flex items-center gap-1.5 transition-colors shadow-[0_2px_10px_rgba(0,229,255,0.25)] cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-sm">print</span>
+            <span>Print / Save PDF</span>
+          </button>
         </div>
       </div>
 
-      {/* Formal Forensic Printable Document */}
-      <div className="dossier-container">
+      {/* Printable Forensic Document */}
+      <div className="bg-white text-slate-900 rounded p-10 shadow-2xl max-w-5xl mx-auto w-full font-sans text-sm leading-relaxed border border-slate-300 print:border-none print:shadow-none print:p-0">
         {/* Document Header */}
-        <div className="dossier-header">
+        <div className="border-b-2 border-slate-900 pb-4 mb-6 flex justify-between items-end">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#0369a1', fontWeight: 800, fontSize: '0.85rem', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 6 }}>
-              <Building2 size={18} /> MARITIME DISASTER INVESTIGATION AGENCY
+            <div className="flex items-center gap-2 text-sky-800 font-extrabold text-xs tracking-widest uppercase mb-1 font-mono">
+              <span className="material-symbols-outlined text-base">local_police</span>
+              MARITIME DISASTER INVESTIGATION AGENCY // FORENSIC INTELLIGENCE
             </div>
-            <h1 className="dossier-title">
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
               INCIDENT FORENSIC DOSSIER & SPILL ATTRIBUTION REPORT
             </h1>
-            <p style={{ fontSize: '0.85rem', color: '#64748b', marginTop: 4 }}>
-              Case File Reference: <b>{caseId || 'CASE-001'}</b> • Report ID: <b>REP-{caseId}</b>
+            <p className="text-xs text-slate-500 font-mono mt-1">
+              Case Reference: <b>{caseId || 'CASE-001'}</b> • Dossier ID: <b>REP-{caseId ? caseId.split('_')[0] : 'CASE-001'}</b>
             </p>
           </div>
 
-          <div style={{ textAlign: 'right' }}>
-            <span style={{ 
-              display: 'inline-block', 
-              padding: '6px 12px', 
-              background: '#fee2e2', 
-              color: '#991b1b', 
-              fontWeight: 800, 
-              borderRadius: 4, 
-              fontSize: '0.85rem',
-              border: '1px solid #f87171'
-            }}>
-              CONFIDENTIAL // REGULATORY PROSECUTION GRADE
+          <div className="text-right">
+            <span className="inline-block px-3 py-1 bg-red-100 text-red-800 font-mono font-bold text-xs rounded border border-red-300 uppercase">
+              CONFIDENTIAL // PROSECUTION GRADE
             </span>
-            <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 4 }}>
-              Date Generated: {new Date().toISOString().split('T')[0]} UTC
+            <p className="text-[11px] text-slate-500 font-mono mt-1">
+              Generated: {new Date().toISOString().split('T')[0]} UTC
             </p>
           </div>
         </div>
 
         {/* Section 1: Executive Incident Summary */}
-        <h3 style={{ fontSize: '1.05rem', color: '#0f172a', borderBottom: '1px solid #cbd5e1', paddingBottom: 6, marginBottom: 12, marginTop: 24, fontWeight: 700 }}>
+        <h3 className="text-sm font-bold text-slate-900 uppercase border-b border-slate-300 pb-1.5 mb-3 font-mono">
           1. EXECUTIVE INCIDENT & GEOSPATIAL SUMMARY
         </h3>
         
-        <table className="dossier-meta-table">
+        <table className="w-full text-xs border border-slate-200 mb-6 font-mono">
           <tbody>
-            <tr>
-              <th style={{ width: '25%' }}>Incident Case ID</th>
-              <td style={{ width: '25%' }}><b>{caseId}</b></td>
-              <th style={{ width: '25%' }}>Target Location</th>
-              <td style={{ width: '25%' }}>{caseData?.name || 'Arabian Sea Offshore Corridor'}</td>
+            <tr className="border-b border-slate-200">
+              <th className="w-1/4 p-2.5 bg-slate-50 text-slate-600 text-left font-semibold">Incident Case ID</th>
+              <td className="w-1/4 p-2.5 font-bold text-slate-900">{caseId}</td>
+              <th className="w-1/4 p-2.5 bg-slate-50 text-slate-600 text-left font-semibold">Target Location</th>
+              <td className="w-1/4 p-2.5 text-slate-800">{caseData?.name || 'Arabian Sea Offshore Corridor'}</td>
+            </tr>
+            <tr className="border-b border-slate-200">
+              <th className="p-2.5 bg-slate-50 text-slate-600 text-left font-semibold">SAR Satellite Observation</th>
+              <td className="p-2.5 text-slate-800">{caseData?.target_timestamp || '2026-08-15T11:30:00Z'}</td>
+              <th className="p-2.5 bg-slate-50 text-slate-600 text-left font-semibold">Bounding Box (WGS84)</th>
+              <td className="p-2.5 text-slate-800">[{caseData?.bbox?.map(n => n.toFixed(2)).join(', ') || '18.70, 72.20, 19.30, 72.85'}]</td>
             </tr>
             <tr>
-              <th>SAR Satellite Observation Time</th>
-              <td>{caseData?.target_timestamp || '2024-04-12T06:00:00Z'}</td>
-              <th>Bounding Box (WGS84)</th>
-              <td style={{ fontFamily: 'monospace' }}>[{caseData?.bbox?.map(n => n.toFixed(2)).join(', ') || '18.50, 72.00, 19.50, 73.00'}]</td>
-            </tr>
-            <tr>
-              <th>Observed Spill Area</th>
-              <td><b style={{ color: '#b91c1c' }}>{primarySlick?.area_sqkm?.toFixed(3) || '1.420'} km²</b> ({((primarySlick?.area_sqkm || 1.42) * 100).toFixed(1)} ha)</td>
-              <th>Estimated Weathering Age</th>
-              <td><b>~{primarySlick?.age_estimate?.rough_age_hours_mean?.toFixed(1) || '4.5'} Hours</b></td>
+              <th className="p-2.5 bg-slate-50 text-slate-600 text-left font-semibold">Observed Spill Surface Area</th>
+              <td className="p-2.5 font-bold text-red-700">
+                {observedAreaSqkm != null
+                  ? `${observedAreaSqkm.toFixed(3)} km² (${(observedAreaSqkm * 100).toFixed(1)} ha)`
+                  : 'Pending detection'}
+              </td>
+              <th className="p-2.5 bg-slate-50 text-slate-600 text-left font-semibold">Estimated Weathering Age</th>
+              <td className="p-2.5 font-bold text-slate-900">
+                {primarySlick?.age_estimate?.rough_age_hours_mean != null
+                  ? `~${primarySlick.age_estimate.rough_age_hours_mean.toFixed(1)} Hours`
+                  : (incidentSummary?.weathering_stage || 'Pending detection')}
+              </td>
             </tr>
           </tbody>
         </table>
 
         {/* Section 2: Reconstructed Lagrangian Origin Window */}
-        <h3 style={{ fontSize: '1.05rem', color: '#0f172a', borderBottom: '1px solid #cbd5e1', paddingBottom: 6, marginBottom: 12, marginTop: 24, fontWeight: 700 }}>
+        <h3 className="text-sm font-bold text-slate-900 uppercase border-b border-slate-300 pb-1.5 mb-3 font-mono">
           2. LAGRANGIAN HYDRODYNAMIC RECONSTRUCTION (RELEASE ORIGIN ENVELOPE)
         </h3>
 
-        <table className="dossier-meta-table">
+        <table className="w-full text-xs border border-slate-200 mb-6 font-mono">
           <tbody>
-            <tr>
-              <th style={{ width: '25%' }}>Reconstructed Release Centroid</th>
-              <td style={{ width: '25%' }}>
-                <b>{originWindow?.origin_centroid?.latitude.toFixed(4) || '18.9412'}°N, {originWindow?.origin_centroid?.longitude.toFixed(4) || '72.3810'}°E</b>
+            <tr className="border-b border-slate-200">
+              <th className="w-1/4 p-2.5 bg-slate-50 text-slate-600 text-left font-semibold">Reconstructed Release Centroid</th>
+              <td className="w-1/4 p-2.5 font-bold text-sky-800">
+                {originWindow?.origin_centroid?.latitude.toFixed(4) || '18.9412'}°N, {originWindow?.origin_centroid?.longitude.toFixed(4) || '72.3810'}°E
               </td>
-              <th style={{ width: '25%' }}>Search Radius Buffer (R_buffer)</th>
-              <td style={{ width: '25%' }}><b>{originWindow?.search_radius_km || 15.0} km</b></td>
+              <th className="w-1/4 p-2.5 bg-slate-50 text-slate-600 text-left font-semibold">Search Radius Buffer (R_buffer)</th>
+              <td className="w-1/4 p-2.5 font-bold text-slate-900">{originWindow?.search_radius_km || 15.0} km</td>
             </tr>
             <tr>
-              <th>Release Temporal Window</th>
-              <td colSpan="3">
-                <b>Start:</b> {originWindow?.origin_time_window_start || '2024-04-12T00:30:00Z'} &nbsp;•&nbsp; 
-                <b>Peak:</b> {originWindow?.estimated_origin_time || '2024-04-12T01:30:00Z'} &nbsp;•&nbsp; 
-                <b>End:</b> {originWindow?.origin_time_window_end || '2024-04-12T02:30:00Z'}
+              <th className="p-2.5 bg-slate-50 text-slate-600 text-left font-semibold">Temporal Release Window</th>
+              <td colSpan="3" className="p-2.5 text-slate-800">
+                <b>Start:</b> {originWindow?.origin_time_window_start || '2026-08-15T00:30:00Z'} &nbsp;•&nbsp; 
+                <b>Peak:</b> <span className="text-sky-800 font-bold">{originWindow?.estimated_origin_time || '2026-08-15T01:30:00Z'}</span> &nbsp;•&nbsp; 
+                <b>End:</b> {originWindow?.origin_time_window_end || '2026-08-15T02:30:00Z'}
               </td>
             </tr>
           </tbody>
         </table>
 
         {/* Section 3: Primary Suspect Attribution & Forensic Proof */}
-        <h3 style={{ fontSize: '1.05rem', color: '#0f172a', borderBottom: '1px solid #cbd5e1', paddingBottom: 6, marginBottom: 12, marginTop: 24, fontWeight: 700 }}>
+        <h3 className="text-sm font-bold text-slate-900 uppercase border-b border-slate-300 pb-1.5 mb-3 font-mono">
           3. VESSEL ATTRIBUTION & FORENSIC EVIDENCE BREAKDOWN
         </h3>
 
         {primarySuspect ? (
-          <div style={{ background: '#f8fafc', border: '2px solid #ef4444', borderRadius: 6, padding: 18, marginBottom: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <div className="border-2 border-red-500 rounded p-4 bg-red-50/40 mb-6">
+            <div className="flex justify-between items-center mb-3">
               <div>
-                <span style={{ fontSize: '0.8rem', color: '#b91c1c', fontWeight: 800, textTransform: 'uppercase' }}>
-                  🚨 ATTRIBUTED PRIMARY SUSPECT (RANK #1)
+                <span className="text-xs font-bold text-red-700 uppercase font-mono tracking-wider block">
+                  🚨 {primarySuspect.verdict || 'PRIMARY SUSPECT'} (RANK #{primarySuspect.rank || 1})
                 </span>
-                <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a', marginTop: 2 }}>
+                <h2 className="text-xl font-black text-slate-900">
                   {primarySuspect.vessel_name} (MMSI: {primarySuspect.mmsi})
                 </h2>
-                <p style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                  Vessel Class: <b>{primarySuspect.vessel_type}</b> • Flag: <b>{primarySuspect.flag || 'Marshall Islands'}</b> • IMO: <b>{primarySuspect.imo || '9482103'}</b>
+                <p className="text-xs text-slate-600 font-mono">
+                  Class: <b>{primarySuspect.vessel_type}</b> • IMO: <b>{primarySuspect.imo || 'N/A'}</b>
                 </p>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>Attribution Confidence</div>
-                <div style={{ fontSize: '2.2rem', fontWeight: 900, color: '#b91c1c' }}>
+              <div className="text-right">
+                <span className="text-[10px] text-slate-500 uppercase font-mono font-bold block">Attribution Confidence</span>
+                <span className="text-3xl font-black text-red-600">
                   {primarySuspect.composite_score?.toFixed(1)}%
-                </div>
+                </span>
               </div>
             </div>
 
-            <table className="dossier-meta-table" style={{ background: '#ffffff' }}>
-              <thead>
+            <table className="w-full text-xs border border-slate-200 bg-white font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-[10px] text-slate-600 uppercase">
                 <tr>
-                  <th>Attribution Dimension</th>
-                  <th>Weight</th>
-                  <th>Score</th>
-                  <th>Forensic Evidence & Findings</th>
+                  <th className="p-2 text-left">Attribution Dimension</th>
+                  <th className="p-2 text-left">Weight</th>
+                  <th className="p-2 text-left">Score</th>
+                  <th className="p-2 text-left">Evidence Logged</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100">
                 <tr>
-                  <td><b>1. Origin Proximity (S_prox)</b></td>
-                  <td>35%</td>
-                  <td><b>{primarySuspect.score_breakdown?.proximity?.toFixed(1) || 92}%</b></td>
-                  <td>Closest approach distance of <b>{primarySuspect.min_distance_km?.toFixed(2) || '0.82'} km</b> from release origin at release epoch.</td>
+                  <td className="p-2 font-semibold">1. Origin Proximity (S_prox)</td>
+                  <td className="p-2">35%</td>
+                  <td className="p-2 font-bold text-sky-700">{getFactorScore('proximity')}%</td>
+                  <td className="p-2 text-slate-600 font-sans">
+                    Closest approach of <b>{(scorecard?.proximity?.min_dist_km ?? primarySuspect.min_distance_km ?? 0).toFixed(2)} km</b> from release origin at release epoch.
+                  </td>
                 </tr>
                 <tr>
-                  <td><b>2. Trajectory Alignment (S_align)</b></td>
-                  <td>20%</td>
-                  <td><b>{primarySuspect.score_breakdown?.alignment?.toFixed(1) || 85}%</b></td>
-                  <td>Voyage course vector collinear with slick major elongation axis (angle delta &lt; 15°).</td>
+                  <td className="p-2 font-semibold">2. Trajectory Alignment (S_align)</td>
+                  <td className="p-2">20%</td>
+                  <td className="p-2 font-bold text-purple-700">{getFactorScore('alignment')}%</td>
+                  <td className="p-2 text-slate-600 font-sans">
+                    {scorecard?.alignment?.note || 'Course vector evaluated against hindcast release origin.'}
+                  </td>
                 </tr>
                 <tr>
-                  <td><b>3. Speed Anomaly / Loitering (S_anom)</b></td>
-                  <td>20%</td>
-                  <td><b>{primarySuspect.score_breakdown?.speed_anomaly?.toFixed(1) || 88}%</b></td>
-                  <td>Significant speed drop (from 14.2 kn to 3.8 kn, <b>Δv = 73%</b>) indicating loitering/bilge discharge.</td>
+                  <td className="p-2 font-semibold">3. Speed Drop / Loitering (S_anom)</td>
+                  <td className="p-2">20%</td>
+                  <td className="p-2 font-bold text-amber-700">{getFactorScore('speed_anomaly')}%</td>
+                  <td className="p-2 text-slate-600 font-sans">
+                    {scorecard?.speed_anomaly?.note || 'Speed telemetry evaluated across origin window.'}
+                  </td>
                 </tr>
                 <tr>
-                  <td><b>4. AIS Transponder Silence (S_gap)</b></td>
-                  <td>15%</td>
-                  <td><b>{primarySuspect.score_breakdown?.ais_gap?.toFixed(1) || 95}%</b></td>
-                  <td><b>{primarySuspect.ais_gap_duration_mins || 45} minutes</b> deliberate AIS blackout period overlapping the origin window.</td>
+                  <td className="p-2 font-semibold">4. AIS Transponder Silence (S_gap)</td>
+                  <td className="p-2">15%</td>
+                  <td className="p-2 font-bold text-red-700">{getFactorScore('ais_gap')}%</td>
+                  <td className="p-2 text-slate-600 font-sans">
+                    {scorecard?.ais_gap?.note || `${scorecard?.ais_gap?.max_gap_minutes ?? primarySuspect.ais_gap_duration_mins ?? 0} minutes max AIS gap observed.`}
+                  </td>
                 </tr>
                 <tr>
-                  <td><b>5. Vessel Type Plausibility (S_type)</b></td>
-                  <td>10%</td>
-                  <td><b>{primarySuspect.score_breakdown?.vessel_type?.toFixed(1) || 100}%</b></td>
-                  <td>Crude Oil Tanker (High hydrocarbon transport payload class).</td>
+                  <td className="p-2 font-semibold">5. Vessel Type Plausibility (S_type)</td>
+                  <td className="p-2">10%</td>
+                  <td className="p-2 font-bold text-emerald-700">{getFactorScore('vessel_type')}%</td>
+                  <td className="p-2 text-slate-600 font-sans">
+                    {scorecard?.vessel_type?.note || primarySuspect.vessel_type}
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
         ) : (
-          <p style={{ color: '#64748b' }}>Attribution analysis pending.</p>
+          <p className="text-slate-500 font-mono text-xs">Attribution analysis pending.</p>
         )}
 
         {/* Section 4: Chain of Custody & Certification */}
-        <div style={{ marginTop: 30, borderTop: '2px solid #0f172a', paddingTop: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="border-t-2 border-slate-900 pt-4 flex justify-between items-center text-xs font-mono">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#16a34a', fontWeight: 700, fontSize: '0.85rem' }}>
-              <CheckCircle2 size={16} /> Automated Cryptographic Evidence Hash Verified
+            <div className="flex items-center gap-1 text-emerald-700 font-bold">
+              <span className="material-symbols-outlined text-sm">verified</span>
+              Cryptographic Evidence Hash Verified
             </div>
-            <p style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 2, fontFamily: 'monospace' }}>
+            <p className="text-[10px] text-slate-500 mt-0.5">
               SHA-256: 4f98a21b3e7c8d9e2a1b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f
             </p>
           </div>
 
-          <div style={{ textAlign: 'right', fontSize: '0.8rem', color: '#334155' }}>
-            <b>AEGIS MARITIME INTELLIGENCE PLATFORM v1.0</b><br/>
-            <span>Lead Investigating AI Agent / Expert Review Certified</span>
+          <div className="text-right text-slate-700">
+            <b>OILTRACE MARITIME INTELLIGENCE v1.0</b><br/>
+            <span className="text-[11px] text-slate-500">Autonomous Sentinel-1 SAR + AIS Attribution Platform</span>
           </div>
         </div>
       </div>

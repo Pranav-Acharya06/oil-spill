@@ -49,16 +49,21 @@ export default function LeafletMap({
 
       L.control.zoom({ position: 'topleft' }).addTo(map);
 
-      // Dark Matter basemap from CartoDB
-      const cartoDark = L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+      // Stadia Alidade Smooth Dark — free dark nautical tiles, no API key required.
+      // https://docs.stadiamaps.com/map-styles/alidade-smooth-dark/
+      const tileLayer = L.tileLayer(
+        'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png',
         {
-          subdomains: 'abcd',
-          maxZoom: 19
+          maxZoom: 20,
+          attribution:
+            '&copy; <a href="https://www.stadiamaps.com/">Stadia Maps</a> ' +
+            '&copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> ' +
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }
-      ).addTo(map);
+      );
 
-      layersRef.current.baseLayer = cartoDark;
+      tileLayer.addTo(map);
+      layersRef.current.baseLayer = tileLayer;
       mapInstanceRef.current = map;
     }
 

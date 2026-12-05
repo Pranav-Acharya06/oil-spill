@@ -1,19 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Waves, 
-  RotateCcw, 
-  FastForward, 
-  Play, 
-  Pause, 
-  MapPin, 
-  Clock, 
-  AlertTriangle, 
-  Compass, 
-  Wind,
-  Sparkles,
-  Sliders
-} from 'lucide-react';
-import LeafletMap from '../components/LeafletMap';
+import FoliumMap from '../components/FoliumMap';
 
 export default function DriftView({
   caseId,
@@ -31,16 +17,16 @@ export default function DriftView({
   const [forecastHours, setForecastHours] = useState(18.0);
   const [numParticles, setNumParticles] = useState(80);
   const [timeStepMinutes, setTimeStepMinutes] = useState(10.0);
-  
+
   // Time Slider Player State
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
 
-  const bbox = caseData?.bbox || [18.5, 72.0, 19.5, 73.0];
+  const bbox = caseData?.bbox || [18.7, 72.2, 19.3, 72.85];
   const centerLat = originWindow?.origin_centroid?.latitude || (bbox[0] + bbox[2]) / 2;
   const centerLon = originWindow?.origin_centroid?.longitude || (bbox[1] + bbox[3]) / 2;
 
-  const timeSteps = hindcastData?.time_steps || [];
+  const timeSteps = hindcastData?.timeline || [];
   const maxSteps = timeSteps.length > 0 ? timeSteps.length - 1 : 0;
 
   // Auto-play timer
@@ -63,268 +49,227 @@ export default function DriftView({
   const currentStep = timeSteps[activeStepIndex] || null;
 
   return (
-    <div className="view-container">
-      {/* Top Header & Execution Bar */}
-      <div className="glass-panel" style={{ padding: '16px 20px', marginBottom: 20 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
-          <div>
-            <h2 style={{ fontSize: '1.2rem', fontFamily: 'var(--font-heading)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Waves size={22} color="#06b6d4" />
-              Lagrangian Hydrodynamic Drift Engine (Module B)
-            </h2>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-              Reverse-time advection & turbulent diffusion hindcasting to pinpoint spill release space-time origin window
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button 
-              className="btn btn-cyan"
-              onClick={() => onRunHindcast({ hindcast_hours: Number(hindcastHours), num_particles: Number(numParticles), time_step_minutes: Number(timeStepMinutes) })}
-              disabled={isHindcasting}
-            >
-              {isHindcasting ? (
-                <>
-                  <RotateCcw size={16} className="spin-icon" />
-                  <span>Computing Backward Hindcast...</span>
-                </>
-              ) : (
-                <>
-                  <RotateCcw size={16} />
-                  <span>Execute Backward Hindcast (-Δt)</span>
-                </>
-              )}
-            </button>
-
-            <button 
-              className="btn btn-primary"
-              onClick={() => onRunForecast({ forecast_hours: Number(forecastHours), num_particles: Number(numParticles), time_step_minutes: 20.0 })}
-              disabled={isForecasting}
-            >
-              {isForecasting ? (
-                <>
-                  <FastForward size={16} className="spin-icon" />
-                  <span>Projecting Forward Drift...</span>
-                </>
-              ) : (
-                <>
-                  <FastForward size={16} />
-                  <span>Project Forward Forecast (+Δt)</span>
-                </>
-              )}
-            </button>
-          </div>
+    <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-background">
+      {/* Center Pane: Interactive Map & Time Player */}
+      <section className="flex-1 bg-surface-container hairline-border m-2 mr-1 rounded overflow-hidden flex flex-col relative">
+        <div className="w-full h-full">
+          <FoliumMap
+            caseId={caseId}
+            showSpill={true}
+            showOrigin={true}
+            showParticles={true}
+            showAis={false}
+            refreshTrigger={hindcastData || forecastData || originWindow}
+            height="100%"
+          />
         </div>
-      </div>
 
-      <div className="grid-main-sidebar">
-        {/* Left Column: Interactive Map with Time-Slider Player */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="glass-panel" style={{ padding: '16px', position: 'relative' }}>
-            <div className="section-header" style={{ marginBottom: 12 }}>
-              <h3 className="section-title">
-                <Compass size={18} color="#06b6d4" />
-                Spill Trajectory & Space-Time Origin Envelope
-              </h3>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <span className="badge badge-cyan">
-                  {hindcastData ? 'Hindcast Converged' : 'Hindcast Pending'}
+        {/* Floating Time Slider Player */}
+        {timeSteps.length > 0 && (
+          <div className="absolute bottom-4 left-4 right-4 z-20 bg-surface-container/95 backdrop-blur-md hairline-border p-3.5 rounded flex items-center gap-4 text-xs font-mono shadow-[0_4px_25px_rgba(0,0,0,0.6)]">
+            <button
+              onClick={() => setIsPlaying(!isPlaying)}
+              className="w-8 h-8 rounded bg-primary-container text-[#051424] flex items-center justify-center hover:bg-primary transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-base">
+                {isPlaying ? 'pause' : 'play_arrow'}
+              </span>
+            </button>
+
+            <div className="flex-1 flex flex-col gap-1">
+              <div className="flex justify-between text-[11px]">
+                <span className="text-on-surface-variant">t₀ (Observation)</span>
+                <span className="text-primary-container font-bold">
+                  {currentStep
+                    ? `-${(currentStep.hours_before_sar ?? 0).toFixed(1)}h | ${currentStep.timestamp}`
+                    : '0.0h'}
                 </span>
-                {forecastData && (
-                  <span className="badge badge-amber">
-                    Forecast Active (+{forecastHours}h)
-                  </span>
-                )}
+                <span className="text-on-surface-variant">t_origin (Release Origin)</span>
               </div>
-            </div>
-
-            <div style={{ position: 'relative' }}>
-              <LeafletMap 
-                center={[centerLat, centerLon]}
-                zoom={9}
-                bbox={bbox}
-                spillPolygons={spillPolygons}
-                originWindow={originWindow}
-                hindcastData={hindcastData}
-                forecastData={forecastData}
-                activeTimeStep={activeStepIndex}
-                height="500px"
+              <input
+                type="range"
+                min="0"
+                max={maxSteps}
+                value={activeStepIndex}
+                onChange={(e) => {
+                  setIsPlaying(false);
+                  setActiveStepIndex(parseInt(e.target.value));
+                }}
+                className="w-full accent-[#00e5ff] cursor-pointer"
               />
-
-              {/* Time Player Floating Bar */}
-              {timeSteps.length > 0 && (
-                <div className="map-timeline-player">
-                  <button 
-                    className="btn btn-ghost" 
-                    style={{ padding: '6px 10px' }}
-                    onClick={() => setIsPlaying(!isPlaying)}
-                  >
-                    {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-                  </button>
-
-                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                      <span>t₀ (Spill Observation)</span>
-                      <span style={{ color: 'var(--accent-cyan)', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
-                        {currentStep ? `${currentStep.time_offset_hours.toFixed(1)}h | ${currentStep.timestamp}` : '0.0h'}
-                      </span>
-                      <span>t_origin (Release Origin)</span>
-                    </div>
-                    <input 
-                      type="range"
-                      min="0"
-                      max={maxSteps}
-                      value={activeStepIndex}
-                      onChange={(e) => {
-                        setIsPlaying(false);
-                        setActiveStepIndex(parseInt(e.target.value));
-                      }}
-                      className="form-range"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Map Legend */}
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 20, marginTop: 14, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 12, borderRadius: 2, background: '#f43f5e' }}></span>
-                <span>Observed SAR Slick</span>
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 3, background: '#38bdf8' }}></span>
-                <span>Backward Hindcast Paths</span>
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 12, borderRadius: '50%', border: '2px dashed #06b6d4' }}></span>
-                <span>Origin Window (R_buffer)</span>
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 12, height: 3, background: '#f59e0b' }}></span>
-                <span>Forward Forecast Plume</span>
-              </span>
             </div>
           </div>
+        )}
+
+        {/* Legend */}
+        <div className="absolute top-4 left-4 z-20 bg-surface-container/90 backdrop-blur-md hairline-border p-3 rounded flex flex-col gap-1.5 text-xs font-mono">
+          <span className="text-[10px] text-on-surface-variant uppercase font-bold">Drift Model Layers</span>
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-1 bg-error"></span>
+            <span className="text-on-surface">Observed Slick</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-1 bg-[#00e5ff]"></span>
+            <span className="text-primary-container">Backward Hindcast Path</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-1 bg-yellow-400"></span>
+            <span className="text-yellow-400">Forward Forecast Plume</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Right Pane: Lagrangian Telemetry & Controls */}
+      <aside className="w-[420px] bg-surface-container hairline-border m-2 ml-1 rounded overflow-y-auto flex flex-col gap-5 p-5">
+        <div>
+          <h2 className="font-sans text-xl font-bold text-on-surface">Drift Modeling</h2>
+          <span className="font-mono text-[10px] text-primary-container uppercase tracking-widest mt-0.5 block font-bold">
+            MODULE B — HYDRODYNAMIC TRAJECTORIES
+          </span>
         </div>
 
-        {/* Right Column: Origin Envelope Telemetry & Drift Physics Controls */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {/* Computed Space-Time Origin Envelope Card */}
-          <div className="glass-panel" style={{ padding: '18px' }}>
-            <h3 className="section-title" style={{ fontSize: '0.95rem', marginBottom: 14 }}>
-              <MapPin size={16} color="#06b6d4" /> Origin Space-Time Window (§2.3)
-            </h3>
+        {/* Origin Window Card */}
+        <div className="flex flex-col gap-3 p-4 bg-surface-dim hairline-border rounded">
+          <span className="font-mono text-[11px] text-primary-container uppercase tracking-wider font-bold flex items-center gap-1">
+            <span className="material-symbols-outlined text-sm">my_location</span>
+            Reconstructed Space-Time Origin
+          </span>
 
-            {originWindow ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div className="stat-card" style={{ borderColor: 'rgba(6, 182, 212, 0.4)' }}>
-                  <span className="stat-label">Estimated Release Coordinates</span>
-                  <div className="stat-value" style={{ fontSize: '1.15rem', color: '#38bdf8' }}>
-                    {originWindow.origin_centroid?.latitude.toFixed(4)}°N, {originWindow.origin_centroid?.longitude.toFixed(4)}°E
-                  </div>
-                  <span className="stat-sub">
-                    Uncertainty Radius: <b>{originWindow.search_radius_km} km</b>
-                  </span>
-                </div>
+          {originWindow ? (
+            <div className="flex flex-col gap-2.5 font-mono text-xs">
+              <div className="p-3 bg-surface-container hairline-border rounded">
+                <span className="text-[10px] text-on-surface-variant block">Release Origin Centroid</span>
+                <span className="font-bold text-primary-container text-sm">
+                  {originWindow.origin_centroid?.latitude.toFixed(4)}° N, {originWindow.origin_centroid?.longitude.toFixed(4)}° E
+                </span>
+                <span className="text-[10px] text-on-surface-variant block mt-0.5">
+                  Search Radius: <b>{originWindow.search_radius_km || 15} km</b>
+                </span>
+              </div>
 
-                <div className="glass-inset" style={{ padding: '12px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                    <Clock size={14} color="#38bdf8" />
-                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                      Reconstructed Temporal Window:
+              <div className="p-2.5 bg-surface-container hairline-border rounded flex flex-col gap-1 text-[11px]">
+                <span className="text-[10px] text-on-surface-variant uppercase font-bold">Temporal Release Window:</span>
+                <div>Start: <b className="text-on-surface">{originWindow.origin_time_window_start}</b></div>
+                <div>Peak: <b className="text-primary-container">{originWindow.estimated_origin_time}</b></div>
+                <div>End: &nbsp;<b className="text-on-surface">{originWindow.origin_time_window_end}</b></div>
+              </div>
+
+              {/* ── Ensemble Statistics (real computed values, no fallbacks) ── */}
+              <div className="flex flex-col gap-2 text-[11px]">
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="p-2 bg-surface-container hairline-border rounded">
+                    <span className="text-[10px] text-on-surface-variant block">Net Hindcast Displacement</span>
+                    <span className="font-bold text-on-surface">
+                      {originWindow.drift_distance_km != null
+                        ? `${originWindow.drift_distance_km.toFixed(1)} km`
+                        : <span className="text-on-surface-variant">N/A</span>}
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.78rem', fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <div><b>Start:</b> {originWindow.origin_time_window_start}</div>
-                    <div><b>Peak:</b> {originWindow.estimated_origin_time}</div>
-                    <div><b>End:</b> &nbsp;{originWindow.origin_time_window_end}</div>
+                  <div className="p-2 bg-surface-container hairline-border rounded">
+                    <span className="text-[10px] text-on-surface-variant block">Particle Convergence</span>
+                    <span className="font-bold text-green-400">
+                      {originWindow.particle_convergence_pct != null
+                        ? `${originWindow.particle_convergence_pct.toFixed(1)}%`
+                        : <span className="text-on-surface-variant font-normal">N/A</span>}
+                    </span>
                   </div>
                 </div>
+                <div className="p-2 bg-surface-container hairline-border rounded">
+                  <span className="text-[10px] text-on-surface-variant block">Origin Uncertainty Radius</span>
+                  <span className="font-bold text-yellow-400">
+                    {originWindow.particle_spread_km != null
+                      ? `${originWindow.particle_spread_km.toFixed(2)} km`
+                      : <span className="text-on-surface-variant font-normal">N/A</span>}
+                  </span>
+                  <span className="text-[10px] text-on-surface-variant block mt-0.5">
+                    1-σ ensemble spread at origin time
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="text-on-surface-variant font-mono text-xs text-center py-4">
+              Run Backward Hindcast below to reconstruct the origin window.
+            </p>
+          )}
+        </div>
 
-                <div className="grid-2col" style={{ gap: 8 }}>
-                  <div className="stat-card">
-                    <span className="stat-label">Net Advection</span>
-                    <div className="stat-value" style={{ fontSize: '1.0rem' }}>
-                      {originWindow.drift_distance_km?.toFixed(1) || '8.4'} km
-                    </div>
-                  </div>
-                  <div className="stat-card">
-                    <span className="stat-label">Convergence</span>
-                    <div className="stat-value" style={{ fontSize: '1.0rem', color: '#10b981' }}>
-                      {originWindow.particle_convergence_pct || '98.4'}%
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div style={{ textAlign: 'center', padding: '24px 10px', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                Run Backward Hindcast to reconstruct the space-time origin release envelope.
-              </div>
-            )}
+        {/* Simulation Physics Controls */}
+        <div className="flex flex-col gap-3 p-4 bg-surface-dim hairline-border rounded font-mono text-xs">
+          <span className="text-[11px] text-primary-container uppercase tracking-wider font-bold flex items-center gap-1">
+            <span className="material-symbols-outlined text-sm">tune</span>
+            Lagrangian Simulation Controls
+          </span>
+
+          <div className="flex flex-col gap-1">
+            <div className="flex justify-between text-[11px]">
+              <span className="text-on-surface-variant">Backward Hindcast Duration</span>
+              <span className="text-primary-container font-bold">{hindcastHours} Hours</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="12"
+              step="0.5"
+              value={hindcastHours}
+              onChange={(e) => setHindcastHours(parseFloat(e.target.value))}
+              className="accent-[#00e5ff] cursor-pointer"
+            />
           </div>
 
-          {/* Simulation Physics Parameters */}
-          <div className="glass-panel" style={{ padding: '18px' }}>
-            <h3 className="section-title" style={{ fontSize: '0.95rem', marginBottom: 14 }}>
-              <Sliders size={16} color="#38bdf8" /> Lagrangian Physics Configuration
-            </h3>
-
-            <div className="form-group">
-              <div className="form-label">
-                <span>Backward Hindcast Duration</span>
-                <span style={{ color: 'var(--accent-cyan)' }}>{hindcastHours} Hours</span>
-              </div>
-              <input 
-                type="range"
-                min="1"
-                max="12"
-                step="0.5"
-                value={hindcastHours}
-                onChange={(e) => setHindcastHours(parseFloat(e.target.value))}
-                className="form-range"
-              />
+          <div className="flex flex-col gap-1">
+            <div className="flex justify-between text-[11px]">
+              <span className="text-on-surface-variant">Forward Forecast Duration</span>
+              <span className="text-yellow-400 font-bold">{forecastHours} Hours</span>
             </div>
+            <input
+              type="range"
+              min="6"
+              max="48"
+              step="2"
+              value={forecastHours}
+              onChange={(e) => setForecastHours(parseFloat(e.target.value))}
+              className="accent-[#00e5ff] cursor-pointer"
+            />
+          </div>
 
-            <div className="form-group">
-              <div className="form-label">
-                <span>Forward Forecast Duration</span>
-                <span style={{ color: 'var(--accent-amber)' }}>{forecastHours} Hours</span>
-              </div>
-              <input 
-                type="range"
-                min="6"
-                max="48"
-                step="2"
-                value={forecastHours}
-                onChange={(e) => setForecastHours(parseFloat(e.target.value))}
-                className="form-range"
-              />
+          <div className="flex flex-col gap-1">
+            <div className="flex justify-between text-[11px]">
+              <span className="text-on-surface-variant">Simulation Particles (N)</span>
+              <span className="text-on-surface font-bold">{numParticles}</span>
             </div>
+            <input
+              type="range"
+              min="20"
+              max="160"
+              step="20"
+              value={numParticles}
+              onChange={(e) => setNumParticles(parseInt(e.target.value))}
+              className="accent-[#00e5ff] cursor-pointer"
+            />
+          </div>
 
-            <div className="form-group">
-              <div className="form-label">
-                <span>Lagrangian Particles (N)</span>
-                <span style={{ color: 'var(--text-primary)' }}>{numParticles}</span>
-              </div>
-              <input 
-                type="range"
-                min="20"
-                max="160"
-                step="20"
-                value={numParticles}
-                onChange={(e) => setNumParticles(parseInt(e.target.value))}
-                className="form-range"
-              />
-            </div>
+          <div className="grid grid-cols-2 gap-2 mt-2">
+            <button
+              onClick={() => onRunHindcast({ hindcast_hours: Number(hindcastHours), num_particles: Number(numParticles), time_step_minutes: Number(timeStepMinutes) })}
+              disabled={isHindcasting}
+              className="py-2 px-3 bg-primary-container text-[#051424] font-sans text-xs font-bold rounded flex items-center justify-center gap-1 hover:bg-primary transition-all disabled:opacity-50 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-sm">history</span>
+              <span>{isHindcasting ? 'Running...' : 'Hindcast (-Δt)'}</span>
+            </button>
 
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.4 }}>
-              • Advection: u_curr + 0.03 * u_wind<br/>
-              • Turbulent Random Walk: σ = √(2 · K · Δt)
-            </div>
+            <button
+              onClick={() => onRunForecast({ forecast_hours: Number(forecastHours), num_particles: Number(numParticles), time_step_minutes: 20.0 })}
+              disabled={isForecasting}
+              className="py-2 px-3 bg-surface-container hover:bg-surface-variant border border-outline-variant text-yellow-400 font-sans text-xs font-bold rounded flex items-center justify-center gap-1 transition-all disabled:opacity-50 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-sm">fast_forward</span>
+              <span>{isForecasting ? 'Running...' : 'Forecast (+Δt)'}</span>
+            </button>
           </div>
         </div>
-      </div>
+      </aside>
     </div>
   );
 }
