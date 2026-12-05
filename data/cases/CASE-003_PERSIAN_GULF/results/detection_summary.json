@@ -2,45 +2,43 @@
   "case_id": "CASE-003_PERSIAN_GULF",
   "model_used": {
     "model_id": "unet_sar_v1",
-    "name": "PyTorch SAR Multi-Class U-Net",
+    "name": "PyTorch SAR Dual-Pol Multi-Class U-Net",
     "architecture": "U-Net (Encoder-Decoder with Residual Skip Connections)",
-    "num_classes": 5,
+    "num_classes": 3,
     "classes": {
       "0": "Sea Surface",
       "1": "Oil Spill Slick",
-      "2": "Look-alike (Low Wind / Biogenic)",
-      "3": "Ship / Marine Vessel",
-      "4": "Land / Coastline"
+      "2": "Look-alike (Low Wind / Biogenic)"
     },
     "device": "cpu",
-    "input_resolution": "Adaptive [1, H, W]",
-    "weights_loaded": false
+    "input_resolution": "Adaptive [2, H, W]",
+    "weights_loaded": true
   },
   "filter_applied": "frost",
   "total_slicks_detected": 1,
-  "total_spill_area_sqkm": 0.9053,
+  "total_spill_area_sqkm": 0.8645,
   "primary_slick": {
     "slick_id": "SLICK-01",
-    "area_sqkm": 0.9053,
-    "perimeter_km": 4.171,
+    "area_sqkm": 0.8645,
+    "perimeter_km": 4.363,
     "centroid": {
-      "latitude": 26.562472,
-      "longitude": 55.872702
+      "latitude": 26.562645,
+      "longitude": 55.873361
     },
-    "elongation_ratio": 2.01,
-    "elongation": 2.01,
+    "elongation_ratio": 2.04,
+    "elongation": 2.04,
     "orientation_deg": 90.0,
-    "circularity": 0.654,
-    "pixel_count": 9053,
+    "circularity": 0.571,
+    "pixel_count": 8645,
     "age_estimate": {
       "weathering_stage": "Fresh Discharge",
       "estimated_age_hours_range": [
-        0.5,
-        2.0
+        1.5,
+        3.5
       ],
-      "rough_age_hours_mean": 1.2,
-      "ap_ratio": 0.217,
-      "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; likely released within 2 hours."
+      "rough_age_hours_mean": 2.5,
+      "ap_ratio": 0.198,
+      "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; estimated release ~2.5 hours."
     }
   },
   "pixel_dimensions": [

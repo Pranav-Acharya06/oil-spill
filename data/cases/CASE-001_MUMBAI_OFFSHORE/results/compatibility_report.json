@@ -1,6 +1,6 @@
 {
   "case_id": "CASE-001_MUMBAI_OFFSHORE",
-  "timestamp": "2026-09-02T14:51:33.723868+00:00",
+  "timestamp": "2026-12-05T05:13:41.412522+00:00",
   "overall_status": "READY",
   "readiness_score": 100,
   "checks": [
@@ -35,7 +35,7 @@
           19.40000000000001,
           72.94999999999996
         ],
-        "time_coverage": "2026-08-15T05:30:00Z to 2026-08-15T23:30:00Z",
+        "time_coverage": "2026-08-15T03:30:00Z to 2026-08-15T21:30:00Z",
         "frames_count": 19
       },
       "issues": [],
@@ -54,7 +54,7 @@
           19.40000000000001,
           72.89999999999996
         ],
-        "time_coverage": "2026-08-15T05:30:00Z to 2026-08-15T23:30:00Z",
+        "time_coverage": "2026-08-15T03:30:00Z to 2026-08-15T21:30:00Z",
         "frames_count": 19
       },
       "issues": [],

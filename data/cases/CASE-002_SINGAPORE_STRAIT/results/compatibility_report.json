@@ -1,6 +1,6 @@
 {
   "case_id": "CASE-002_SINGAPORE_STRAIT",
-  "timestamp": "2026-09-02T14:51:37.503603+00:00",
+  "timestamp": "2026-12-05T05:13:44.373743+00:00",
   "overall_status": "READY",
   "readiness_score": 100,
   "checks": [
@@ -35,7 +35,7 @@
           1.5500000000000005,
           104.19999999999996
         ],
-        "time_coverage": "2026-08-20T02:15:00Z to 2026-08-20T20:15:00Z",
+        "time_coverage": "2026-08-20T00:15:00Z to 2026-08-20T18:15:00Z",
         "frames_count": 19
       },
       "issues": [],
@@ -54,7 +54,7 @@
           1.5000000000000004,
           104.19999999999996
         ],
-        "time_coverage": "2026-08-20T02:15:00Z to 2026-08-20T20:15:00Z",
+        "time_coverage": "2026-08-20T00:15:00Z to 2026-08-20T18:15:00Z",
         "frames_count": 19
       },
       "issues": [],
@@ -69,10 +69,10 @@
         "total_vessels_tracked": 10,
         "seeded_suspect_present": true,
         "vessel_names": [
-          "Pacific Voyager",
-          "Cosco Glory",
+          "MT Neptune Horizon",
           "Ocean Guardian",
           "Frontier Mariner",
+          "Al-Mirqab",
           "Nordic Spirit"
         ]
       },

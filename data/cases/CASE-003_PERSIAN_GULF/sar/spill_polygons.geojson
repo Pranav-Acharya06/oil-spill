@@ -8,39 +8,39 @@
         "coordinates": [
           [
             [
-              55.707227,
+              55.709375,
               26.564062
             ],
             [
-              55.748047,
-              26.523438
+              55.74375,
+              26.526563
             ],
             [
               55.855469,
-              26.503125
+              26.504687
             ],
             [
               55.969336,
-              26.514062
+              26.515625
             ],
             [
-              56.035938,
+              56.033789,
               26.553125
             ],
             [
               56.010156,
-              26.595312
+              26.59375
             ],
             [
-              55.898438,
-              26.621875
+              55.896289,
+              26.620313
             ],
             [
-              55.760937,
+              55.765234,
               26.60625
             ],
             [
-              55.707227,
+              55.709375,
               26.564062
             ]
           ]
@@ -48,26 +48,26 @@
       },
       "properties": {
         "slick_id": "SLICK-01",
-        "area_sqkm": 0.9053,
-        "perimeter_km": 4.171,
+        "area_sqkm": 0.8645,
+        "perimeter_km": 4.363,
         "centroid": {
-          "latitude": 26.562472,
-          "longitude": 55.872702
+          "latitude": 26.562645,
+          "longitude": 55.873361
         },
-        "elongation_ratio": 2.01,
-        "elongation": 2.01,
+        "elongation_ratio": 2.04,
+        "elongation": 2.04,
         "orientation_deg": 90.0,
-        "circularity": 0.654,
-        "pixel_count": 9053,
+        "circularity": 0.571,
+        "pixel_count": 8645,
         "age_estimate": {
           "weathering_stage": "Fresh Discharge",
           "estimated_age_hours_range": [
-            0.5,
-            2.0
+            1.5,
+            3.5
           ],
-          "rough_age_hours_mean": 1.2,
-          "ap_ratio": 0.217,
-          "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; likely released within 2 hours."
+          "rough_age_hours_mean": 2.5,
+          "ap_ratio": 0.198,
+          "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; estimated release ~2.5 hours."
         }
       }
     }

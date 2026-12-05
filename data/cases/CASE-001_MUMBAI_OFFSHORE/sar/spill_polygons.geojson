@@ -9,23 +9,23 @@
           [
             [
               72.41709,
-              19.002344
+              19.001172
             ],
             [
-              72.434863,
-              18.968359
+              72.438672,
+              18.966016
             ],
             [
-              72.495801,
+              72.499609,
               18.949609
             ],
             [
-              72.57832,
-              18.957812
+              72.574512,
+              18.956641
             ],
             [
               72.617676,
-              18.989453
+              18.990625
             ],
             [
               72.594824,
@@ -36,38 +36,38 @@
               19.042188
             ],
             [
-              72.453906,
-              19.031641
+              72.461523,
+              19.033984
             ],
             [
               72.41709,
-              19.002344
+              19.001172
             ]
           ]
         ]
       },
       "properties": {
         "slick_id": "SLICK-01",
-        "area_sqkm": 0.9764,
-        "perimeter_km": 4.381,
+        "area_sqkm": 0.9506,
+        "perimeter_km": 4.948,
         "centroid": {
-          "latitude": 18.99531,
-          "longitude": 72.517419
+          "latitude": 18.995238,
+          "longitude": 72.517774
         },
         "elongation_ratio": 2.0,
         "elongation": 2.0,
         "orientation_deg": 90.0,
-        "circularity": 0.639,
-        "pixel_count": 9763,
+        "circularity": 0.488,
+        "pixel_count": 9505,
         "age_estimate": {
           "weathering_stage": "Fresh Discharge",
           "estimated_age_hours_range": [
-            0.5,
-            2.0
+            1.5,
+            3.5
           ],
-          "rough_age_hours_mean": 1.2,
-          "ap_ratio": 0.223,
-          "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; likely released within 2 hours."
+          "rough_age_hours_mean": 2.5,
+          "ap_ratio": 0.192,
+          "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; estimated release ~2.5 hours."
         }
       }
     }

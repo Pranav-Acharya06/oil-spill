@@ -1,0 +1,19 @@
+{
+  "case_id": "CASE-004_GULF_OF_MEXICO_REAL",
+  "ais": {
+    "source": "generated-demo-fallback",
+    "input_file": null,
+    "record_count": 664
+  },
+  "sar": {
+    "source": "Sentinel-1 SAR (imported local product)",
+    "input_file": "2018_09_26_512.tif"
+  },
+  "currents": {
+    "source": "open-meteo-marine"
+  },
+  "wind": {
+    "source": "open-meteo-archive"
+  },
+  "generated_at": "2026-09-07T21:39:54.168234+00:00"
+}

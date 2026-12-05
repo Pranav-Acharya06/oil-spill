@@ -1,0 +1,10 @@
+{
+  "data_source": "Sentinel-1 SAR (imported local product)",
+  "input_format": "tif",
+  "dimensions": [
+    512,
+    512
+  ],
+  "calibration": "Sigma0 calibrated dB",
+  "preview_path": "2018_09_26_512.png"
+}

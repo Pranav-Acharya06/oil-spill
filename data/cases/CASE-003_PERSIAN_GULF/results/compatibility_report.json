@@ -1,6 +1,6 @@
 {
   "case_id": "CASE-003_PERSIAN_GULF",
-  "timestamp": "2026-09-02T14:51:39.792184+00:00",
+  "timestamp": "2026-12-05T05:13:46.341484+00:00",
   "overall_status": "READY",
   "readiness_score": 100,
   "checks": [
@@ -35,8 +35,8 @@
           27.100000000000012,
           56.59999999999992
         ],
-        "time_coverage": "2026-08-25T08:00:00Z to 2026-08-26T02:00:00Z",
-        "frames_count": 19
+        "time_coverage": "2026-08-25T02:00:00Z to 2026-08-25T22:00:00Z",
+        "frames_count": 21
       },
       "issues": [],
       "recommendations": []
@@ -54,8 +54,8 @@
           27.100000000000012,
           56.600000000000016
         ],
-        "time_coverage": "2026-08-25T08:00:00Z to 2026-08-26T02:00:00Z",
-        "frames_count": 19
+        "time_coverage": "2026-08-25T02:00:00Z to 2026-08-25T22:00:00Z",
+        "frames_count": 21
       },
       "issues": [],
       "recommendations": []
@@ -69,11 +69,11 @@
         "total_vessels_tracked": 10,
         "seeded_suspect_present": true,
         "vessel_names": [
-          "Cosco Glory",
-          "CMA CGM Integrity",
-          "Al-Mirqab",
-          "Silver Falcon",
-          "MV Atlantic Pioneer"
+          "Maersk Bintan",
+          "Sea Explorer",
+          "MV Atlantic Pioneer",
+          "MT Neptune Horizon",
+          "Al-Mirqab"
         ]
       },
       "issues": [],

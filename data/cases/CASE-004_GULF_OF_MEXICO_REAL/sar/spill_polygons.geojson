@@ -1,0 +1,91 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -89.28125,
+              28.650781
+            ],
+            [
+              -89.297656,
+              28.630859
+            ],
+            [
+              -89.305859,
+              28.64375
+            ],
+            [
+              -89.342773,
+              28.639063
+            ],
+            [
+              -89.333203,
+              28.622656
+            ],
+            [
+              -89.346875,
+              28.591016
+            ],
+            [
+              -89.322266,
+              28.558203
+            ],
+            [
+              -89.327734,
+              28.504297
+            ],
+            [
+              -89.270313,
+              28.553516
+            ],
+            [
+              -89.289453,
+              28.578125
+            ],
+            [
+              -89.267578,
+              28.610938
+            ],
+            [
+              -89.294922,
+              28.607422
+            ],
+            [
+              -89.28125,
+              28.650781
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "slick_id": "SLICK-03",
+        "area_sqkm": 0.3777,
+        "perimeter_km": 4.532,
+        "centroid": {
+          "latitude": 28.586245,
+          "longitude": -89.308542
+        },
+        "elongation_ratio": 2.05,
+        "elongation": 2.05,
+        "orientation_deg": 174.6,
+        "circularity": 0.231,
+        "pixel_count": 3777,
+        "age_estimate": {
+          "weathering_stage": "Weathered / Dispersed Patch",
+          "estimated_age_hours_range": [
+            5.0,
+            12.0
+          ],
+          "rough_age_hours_mean": 8.5,
+          "ap_ratio": 0.083,
+          "morphological_note": "High perimeter fragmentation and boundary decay characteristic of multi-hour oceanic weathering."
+        }
+      }
+    }
+  ]
+}

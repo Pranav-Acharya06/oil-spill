@@ -1,0 +1,85 @@
+{
+  "case_id": "CASE-004_GULF_OF_MEXICO_REAL",
+  "timestamp": "2026-12-05T04:40:27.141509+00:00",
+  "overall_status": "READY",
+  "readiness_score": 100,
+  "checks": [
+    {
+      "name": "SAR Imagery Validation",
+      "check_name": "sar",
+      "status": "PASSED",
+      "message": "SAR imagery is available and readable.",
+      "details": {
+        "satellite": "Sentinel-1 C-SAR",
+        "polarization": "VV / VH",
+        "acquisition_time": null,
+        "resolution_meters": 10.0,
+        "dimensions": [
+          512,
+          512
+        ]
+      },
+      "issues": [],
+      "recommendations": []
+    },
+    {
+      "name": "Ocean Hydrodynamics (HYCOM) Validation",
+      "check_name": "ocean",
+      "status": "PASSED",
+      "message": "Ocean current data is available and readable.",
+      "details": {
+        "source": "Open-Meteo Marine / Copernicus CMEMS Global Analysis (retrieved)",
+        "spatial_bounds": [
+          28.25,
+          -89.85,
+          28.85,
+          -89.15
+        ],
+        "time_coverage": "2024-04-18T08:30:00Z to 2024-04-19T02:30:00Z",
+        "frames_count": 1
+      },
+      "issues": [],
+      "recommendations": []
+    },
+    {
+      "name": "Atmospheric 10m Wind (ERA5) Validation",
+      "check_name": "wind",
+      "status": "PASSED",
+      "message": "Wind data is available and readable.",
+      "details": {
+        "source": "Open-Meteo archive / ECMWF ERA5 10m Wind Fields (retrieved)",
+        "spatial_bounds": [
+          28.25,
+          -89.85,
+          28.85,
+          -89.15
+        ],
+        "time_coverage": "2024-04-18T08:30:00Z to 2024-04-19T02:30:00Z",
+        "frames_count": 19
+      },
+      "issues": [],
+      "recommendations": []
+    },
+    {
+      "name": "AIS Vessel Traffic Validation",
+      "check_name": "ais",
+      "status": "PASSED",
+      "message": "AIS vessel tracks are available and readable.",
+      "details": {
+        "total_vessels_tracked": 8,
+        "seeded_suspect_present": true,
+        "vessel_names": [
+          "MT Eagle San Antonio",
+          "Seacor Marine Navigator",
+          "Harvey Supporter",
+          "Maersk Denver",
+          "C-Pacer"
+        ]
+      },
+      "issues": [],
+      "recommendations": []
+    }
+  ],
+  "issues": [],
+  "recommendations": []
+}

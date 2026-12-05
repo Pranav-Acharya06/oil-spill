@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OILTRACE - AIS Attribution</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#555960",
+                        "background": "#051424",
+                        "secondary-fixed": "#dde3ee",
+                        "on-secondary-fixed-variant": "#414750",
+                        "on-secondary": "#2b3139",
+                        "tertiary": "#eaecf5",
+                        "on-tertiary": "#2d3137",
+                        "on-tertiary-fixed": "#181c22",
+                        "primary-fixed-dim": "#00daf3",
+                        "on-tertiary-fixed-variant": "#43474e",
+                        "primary-container": "#00e5ff",
+                        "inverse-on-surface": "#233143",
+                        "tertiary-container": "#cdd0d9",
+                        "on-surface-variant": "#bac9cc",
+                        "on-primary-container": "#00626e",
+                        "secondary-container": "#464c55",
+                        "surface": "#051424",
+                        "on-secondary-fixed": "#161c24",
+                        "tertiary-fixed": "#dfe2eb",
+                        "surface-bright": "#2c3a4c",
+                        "surface-dim": "#051424",
+                        "surface-variant": "#273647",
+                        "surface-container-low": "#0d1c2d",
+                        "inverse-primary": "#006875",
+                        "on-secondary-container": "#b6bcc7",
+                        "surface-tint": "#00daf3",
+                        "secondary": "#c1c7d2",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#d4e4fa",
+                        "on-background": "#d4e4fa",
+                        "on-primary-fixed": "#001f24",
+                        "tertiary-fixed-dim": "#c3c6cf",
+                        "surface-container-highest": "#273647",
+                        "surface-container": "#122131",
+                        "on-error": "#690005",
+                        "primary": "#c3f5ff",
+                        "on-primary-fixed-variant": "#004f58",
+                        "error-container": "#93000a",
+                        "outline": "#849396",
+                        "error": "#ffb4ab",
+                        "on-primary": "#00363d",
+                        "on-surface": "#d4e4fa",
+                        "outline-variant": "#3b494c",
+                        "secondary-fixed-dim": "#c1c7d2",
+                        "primary-fixed": "#9cf0ff",
+                        "surface-container-high": "#1c2b3c",
+                        "surface-container-lowest": "#010f1f"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "container-padding": "16px",
+                        "gutter": "12px",
+                        "panel-gap": "2px",
+                        "sidebar-width": "320px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "code-data": ["JetBrains Mono"],
+                        "title-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "code-data": ["13px", { "lineHeight": "1.4", "fontWeight": "500" }],
+                        "title-sm": ["16px", { "lineHeight": "1.5", "fontWeight": "600" }],
+                        "label-caps": ["11px", { "lineHeight": "1", "letterSpacing": "0.08em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0A0E14;
+            color: #d4e4fa;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .fill-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+        
+        /* Progress Bar Utilities */
+        .progress-segment {
+            height: 4px;
+            width: 100%;
+            background-color: #3b494c; /* outline-variant */
+            border-radius: 1px;
+        }
+        .progress-segment.active-red { background-color: #ffb4ab; }
+        .progress-segment.active-gold { background-color: #fbbf24; }
+        .progress-segment.active-green { background-color: #4ade80; }
+        .progress-segment.active-cyan { background-color: #00e5ff; }
+
+        /* Custom Scrollbar for dense lists */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0E14; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #273647; 
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b494c; 
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md overflow-hidden">
+<!-- TopAppBar -->
+<nav class="bg-surface-container dark:bg-surface-container flex justify-between items-center w-full h-16 px-gutter ml-[320px] fixed top-0 right-0 z-30 border-b border-outline-variant dark:border-outline-variant flat no shadows">
+<div class="flex items-center gap-4">
+<span class="font-headline-md text-headline-md text-on-surface-variant dark:text-on-surface-variant">Current Case: EXXON_VALDEZ_REF</span>
+</div>
+<div class="flex items-center gap-6">
+<span class="font-title-sm text-title-sm text-primary dark:text-primary border border-primary px-3 py-1 rounded">Investigation Active</span>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary-container transition-all cursor-pointer">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary-container transition-all cursor-pointer">settings</span>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary-container transition-all cursor-pointer">help</span>
+</div>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+<img alt="Analyst profile" class="w-full h-full object-cover" data-alt="A futuristic, high-contrast maritime intelligence analyst profile picture. Close up, serious expression, dramatically lit with cyan and deep blue accents against a dark background, reflecting the command center aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKqQN9FJ-VZpM5Ozh-q_FMIpfg0gi2aWEds42DEYBNAqmPdcJrnDLOByib4ySmtbmO4nPIKzyp5crF1aVkyaZ-lMZfj0xlu-aPJsPaXh3EeO-cRcyByZnm6Ldh92hXfm8iV0Mla-A6tWcWbRo2sXQLTA7g9u1kSxvq2hSl7zYzovqGm3C09hbPw41HDU_kUye7L-Ub2Aac3f4X1OopPV4eNqZI-5t4iWgNZEGBmGhHSYlPPzE2jKBX"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="bg-surface dark:bg-surface flex flex-col h-screen fixed left-0 top-0 z-40 w-[320px] border-r border-outline-variant dark:border-outline-variant flat no shadows">
+<div class="p-container-padding flex flex-col gap-1 border-b border-outline-variant">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-surface-container flex items-center justify-center border border-primary-container">
+<span class="material-symbols-outlined text-primary-container">satellite_alt</span>
+</div>
+<div>
+<h1 class="font-display-lg text-display-lg font-bold text-primary-container dark:text-primary-container tracking-tighter">OILTRACE</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant">Maritime Intelligence</p>
+</div>
+</div>
+</div>
+<div class="p-container-padding">
+<button class="w-full bg-primary-container text-background font-title-sm text-title-sm py-2 rounded flex items-center justify-center gap-2 hover:bg-primary transition-colors">
+<span class="material-symbols-outlined">add</span>
+                New Investigation
+            </button>
+</div>
+<nav class="flex-1 flex flex-col gap-1 px-container-padding py-2 overflow-y-auto">
+<!-- Inactive -->
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-title-sm text-title-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">folder_open</span>
+<span class="font-title-sm text-title-sm">Cases</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">radar</span>
+<span class="font-title-sm text-title-sm">Detection</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">water</span>
+<span class="font-title-sm text-title-sm">Drift Analysis</span>
+</a>
+<!-- Active -->
+<a class="flex items-center gap-3 px-3 py-2 rounded text-primary-container dark:text-primary-container border-l-2 border-primary-container bg-surface-container-high dark:bg-surface-container-high opacity-90 transition-opacity" href="#">
+<span class="material-symbols-outlined fill-icon">directions_boat</span>
+<span class="font-title-sm text-title-sm">AIS Attribution</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="font-title-sm text-title-sm">Investigation Dossier</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dns</span>
+<span class="font-title-sm text-title-sm">System Status</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-outline-variant p-container-padding flex flex-col gap-2">
+<div class="flex items-center justify-between text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">pending_actions</span>
+<span class="font-label-caps text-label-caps">Case Status</span>
+</div>
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">sensors</span>
+<span class="font-label-caps text-label-caps">Backend Connected</span>
+</div>
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-[320px] mt-16 h-[calc(100vh-64px)] p-panel-gap flex gap-panel-gap bg-background">
+<!-- Center Panel: Map View -->
+<section class="flex-1 relative border border-outline-variant rounded-sm overflow-hidden bg-surface-container">
+<!-- Map Background Image Placeholder -->
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A dark, high-contrast satellite view map of a maritime region, styled like a tactical command center display. Deep blue and black water, faint grid lines, glowing cyan vessel tracks, and a subtle red heatmap indicating an estimated oil spill source region. Highly technical, data-dense aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBqC9HvvlDeSM5jv2qtBA-QTglbGivy5wREjRPS1SLO9U1Rbl4qoJW9BgG68DEG9pr0XHcmttmY6FGbc-F_BNng9_7Mbzbe5G-HaeHym_Z04vymPz8yE9YP5Y7_n_La0fAP2PaVjhFqKGTnaobHnEtbsb1KRCiczGHd28Z_5-Z-BKYkAaBcPBUwYp7LFLR8x8-fds4uU_sr6ssFCEcbr5gFMs1wjDKKEBoniXdRlTgU2p3M48_cKD44')"></div>
+<!-- Map Controls / Overlay UI (Glassmorphism) -->
+<div class="absolute top-4 left-4 bg-surface-container-high/80 backdrop-blur-[12px] border border-outline-variant p-2 rounded flex flex-col gap-2">
+<button class="w-8 h-8 flex items-center justify-center text-on-surface hover:text-primary-container hover:bg-surface-variant rounded transition-colors"><span class="material-symbols-outlined">add</span></button>
+<div class="w-full h-[1px] bg-outline-variant"></div>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface hover:text-primary-container hover:bg-surface-variant rounded transition-colors"><span class="material-symbols-outlined">remove</span></button>
+<div class="w-full h-[1px] bg-outline-variant"></div>
+<button class="w-8 h-8 flex items-center justify-center text-primary-container bg-surface-variant rounded transition-colors"><span class="material-symbols-outlined">layers</span></button>
+</div>
+<!-- Estimated Source Region Marker (Simulated) -->
+<div class="absolute top-1/2 left-1/3 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-32 h-32 rounded-full border-2 border-dashed border-error/50 bg-error/10 animate-pulse flex items-center justify-center">
+<span class="material-symbols-outlined text-error text-3xl">warning</span>
+</div>
+<span class="font-label-caps text-label-caps text-error bg-surface-container/80 px-2 py-1 rounded mt-2 border border-error/50 backdrop-blur-[4px]">EST. SOURCE REGION</span>
+</div>
+<!-- Target Vessel Track Marker (Simulated) -->
+<div class="absolute top-1/3 left-1/2 flex items-center gap-2">
+<div class="w-3 h-3 bg-primary-container rounded-full shadow-[0_0_10px_#00e5ff]"></div>
+<svg class="absolute -z-10 -left-20 top-2" height="80" viewbox="0 0 100 80" width="100">
+<path class="opacity-70" d="M0 80 Q 50 40 100 0" fill="transparent" stroke="#00e5ff" stroke-dasharray="4 4" stroke-width="2"></path>
+</svg>
+<span class="font-code-data text-code-data text-primary-container bg-surface-container/80 px-2 py-1 border border-primary-container/50 backdrop-blur-[4px]">MV OCEAN_TRADER</span>
+</div>
+</section>
+<!-- Right Panel: Data Inspector (Candidate Vessel Ranking) -->
+<section class="w-[480px] flex flex-col gap-panel-gap">
+<!-- Header Panel -->
+<div class="bg-surface-container border border-outline-variant p-container-padding flex flex-col gap-2 shrink-0">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-on-surface">Candidate Ranking</h2>
+<span class="material-symbols-outlined text-on-surface-variant">filter_list</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Correlating AIS tracks with spill drift model.</p>
+<div class="flex gap-2 mt-2">
+<span class="font-label-caps text-label-caps bg-surface-variant text-on-surface px-2 py-1 rounded border border-outline-variant">RADIUS: 50NM</span>
+<span class="font-label-caps text-label-caps bg-surface-variant text-on-surface px-2 py-1 rounded border border-outline-variant">TIME: -72H</span>
+</div>
+</div>
+<!-- List Area -->
+<div class="flex-1 overflow-y-auto flex flex-col gap-panel-gap pr-1">
+<!-- Expanded Card: Rank 1 -->
+<div class="bg-surface-bright border border-primary-container p-container-padding flex flex-col gap-4 relative">
+<!-- Status Pip -->
+<div class="absolute top-4 right-4 flex items-center gap-2">
+<span class="font-label-caps text-label-caps text-primary-container">RANK 1</span>
+<div class="w-2 h-2 bg-primary-container rounded-full shadow-[0_0_5px_#00e5ff]"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-code-data text-code-data text-on-surface-variant">MMSI: 477123456</span>
+<h3 class="font-title-sm text-title-sm text-primary-container font-bold">MV OCEAN_TRADER</h3>
+<span class="font-body-md text-body-md text-on-surface-variant text-sm">Tanker | Last Pos: 59.83N, -147.22W | 2023-10-27T08:15Z</span>
+</div>
+<!-- Overall Score -->
+<div class="flex items-center justify-between bg-surface-container p-3 border border-outline-variant">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant">OVERALL MATCH</span>
+<span class="font-headline-md text-headline-md text-error">87%</span>
+</div>
+<span class="font-title-sm text-title-sm text-error border border-error px-2 py-1">STRONG CANDIDATE</span>
+</div>
+<!-- Granular Scores -->
+<div class="flex flex-col gap-3">
+<!-- Spatial -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-label-caps text-label-caps">
+<span class="text-on-surface">Spatial Compatibility</span>
+<span class="text-error">91%</span>
+</div>
+<div class="flex gap-1">
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment"></div>
+</div>
+</div>
+<!-- Temporal -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-label-caps text-label-caps">
+<span class="text-on-surface">Temporal Compatibility</span>
+<span class="text-error">84%</span>
+</div>
+<div class="flex gap-1">
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment"></div>
+<div class="progress-segment"></div>
+</div>
+</div>
+<!-- Route -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-label-caps text-label-caps">
+<span class="text-on-surface">Route Compatibility</span>
+<span class="text-error">89%</span>
+</div>
+<div class="flex gap-1">
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment"></div>
+</div>
+</div>
+<!-- Drift -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-label-caps text-label-caps">
+<span class="text-on-surface">Drift Compatibility</span>
+<span class="text-error">82%</span>
+</div>
+<div class="flex gap-1">
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment active-red"></div>
+<div class="progress-segment"></div>
+<div class="progress-segment"></div>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex gap-2 mt-2">
+<button class="flex-1 bg-primary-container text-background font-title-sm text-title-sm py-2 rounded">Flag Vessel</button>
+<button class="flex-1 border border-primary-container text-primary-container font-title-sm text-title-sm py-2 rounded bg-transparent hover:bg-surface-variant transition-colors">View Dossier</button>
+</div>
+</div>
+<!-- Collapsed Card: Rank 2 -->
+<div class="bg-surface-container border border-outline-variant p-3 flex flex-col gap-2 hover:border-outline transition-colors cursor-pointer group">
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<span class="font-code-data text-code-data text-on-surface-variant text-xs">MMSI: 353281000</span>
+<h3 class="font-title-sm text-title-sm text-on-surface group-hover:text-primary-container transition-colors">MT MARITIME_LEADER</h3>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-fbbf24" style="color: #fbbf24;">64%</span>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant">MODERATE CANDIDATE</span>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-container text-sm">chevron_right</span>
+</div>
+</div>
+<!-- Collapsed Card: Rank 3 -->
+<div class="bg-surface-container border border-outline-variant p-3 flex flex-col gap-2 hover:border-outline transition-colors cursor-pointer group">
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<span class="font-code-data text-code-data text-on-surface-variant text-xs">MMSI: 636015462</span>
+<h3 class="font-title-sm text-title-sm text-on-surface group-hover:text-primary-container transition-colors">SYNERGY_LOGISTICS</h3>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-4ade80" style="color: #4ade80;">22%</span>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant">WEAK CANDIDATE</span>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-container text-sm">chevron_right</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+</body></html>

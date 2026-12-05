@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OILTRACE - Investigation Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#555960",
+                        "background": "#051424",
+                        "secondary-fixed": "#dde3ee",
+                        "on-secondary-fixed-variant": "#414750",
+                        "on-secondary": "#2b3139",
+                        "tertiary": "#eaecf5",
+                        "on-tertiary": "#2d3137",
+                        "on-tertiary-fixed": "#181c22",
+                        "primary-fixed-dim": "#00daf3",
+                        "on-tertiary-fixed-variant": "#43474e",
+                        "primary-container": "#00e5ff",
+                        "inverse-on-surface": "#233143",
+                        "tertiary-container": "#cdd0d9",
+                        "on-surface-variant": "#bac9cc",
+                        "on-primary-container": "#00626e",
+                        "secondary-container": "#464c55",
+                        "surface": "#051424",
+                        "on-secondary-fixed": "#161c24",
+                        "tertiary-fixed": "#dfe2eb",
+                        "surface-bright": "#2c3a4c",
+                        "surface-dim": "#051424",
+                        "surface-variant": "#273647",
+                        "surface-container-low": "#0d1c2d",
+                        "inverse-primary": "#006875",
+                        "on-secondary-container": "#b6bcc7",
+                        "surface-tint": "#00daf3",
+                        "secondary": "#c1c7d2",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#d4e4fa",
+                        "on-background": "#d4e4fa",
+                        "on-primary-fixed": "#001f24",
+                        "tertiary-fixed-dim": "#c3c6cf",
+                        "surface-container-highest": "#273647",
+                        "surface-container": "#122131",
+                        "on-error": "#690005",
+                        "primary": "#c3f5ff",
+                        "on-primary-fixed-variant": "#004f58",
+                        "error-container": "#93000a",
+                        "outline": "#849396",
+                        "error": "#ffb4ab",
+                        "on-primary": "#00363d",
+                        "on-surface": "#d4e4fa",
+                        "outline-variant": "#3b494c",
+                        "secondary-fixed-dim": "#c1c7d2",
+                        "primary-fixed": "#9cf0ff",
+                        "surface-container-high": "#1c2b3c",
+                        "surface-container-lowest": "#010f1f"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "container-padding": "16px",
+                        "gutter": "12px",
+                        "panel-gap": "2px",
+                        "sidebar-width": "320px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "code-data": ["JetBrains Mono"],
+                        "title-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "code-data": ["13px", { "lineHeight": "1.4", "fontWeight": "500" }],
+                        "title-sm": ["16px", { "lineHeight": "1.5", "fontWeight": "600" }],
+                        "label-caps": ["11px", { "lineHeight": "1", "letterSpacing": "0.08em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: theme('colors.background'); color: theme('colors.on-background'); overflow: hidden; }
+        .hairline-border { border: 1px solid theme('colors.outline-variant'); }
+        .focus-border { border: 1px solid theme('colors.primary-container'); }
+        .scroll-hidden::-webkit-scrollbar { display: none; }
+        .scroll-hidden { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="font-body-md text-body-md h-screen w-full flex">
+<!-- TopAppBar (From JSON) -->
+<header class="flex justify-between items-center w-full h-16 px-gutter fixed top-0 z-30 bg-surface-container dark:bg-surface-container border-b border-outline-variant dark:border-outline-variant" style="padding-left: calc(320px + 12px);">
+<div class="flex items-center gap-4">
+<span class="font-display-lg text-display-lg font-black text-primary-container dark:text-primary-container">OILTRACE</span>
+<div class="h-6 w-px bg-outline-variant mx-2"></div>
+<span class="font-title-sm text-title-sm text-primary dark:text-primary font-bold">Current Case: EXXON_VALDEZ_REF</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="bg-primary-container text-on-primary-container font-label-caps text-label-caps px-4 py-2 rounded uppercase tracking-wider hover:bg-primary transition-colors">Investigation Active</button>
+<div class="flex gap-2">
+<button class="p-2 text-on-surface-variant hover:text-primary-container transition-all hover:scale-95 duration-75"><span class="material-symbols-outlined">notifications</span></button>
+<button class="p-2 text-on-surface-variant hover:text-primary-container transition-all hover:scale-95 duration-75"><span class="material-symbols-outlined">settings</span></button>
+<button class="p-2 text-on-surface-variant hover:text-primary-container transition-all hover:scale-95 duration-75"><span class="material-symbols-outlined">help</span></button>
+</div>
+<div class="h-8 w-8 rounded-full overflow-hidden hairline-border ml-2">
+<img alt="Analyst profile" class="w-full h-full object-cover" data-alt="A detailed headshot portrait of a serious intelligence analyst in a dark tactical operations center, illuminated by cold blue screen glow, reflecting a high-tech modern intelligence environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBg1ofa3r4qPHoDnKXgNPXJonH17eFLoDe74w5X-2fOvRzmGEFfH4IKmbCWlytJ2xuSsuSv4g0ZYc8m-DAqtlJngg9ajh6r1MYFsjAyZ7Rj-Iuop-mjNB6uYrTmNVAJbgcrMqc375gjvilFZnbxVAiNxKUUPav96jqdX5_F1LbxtoslZW4A3mh1bmh_tbtQQJkSErSBlX_HXoLU4jR1GomItMdwR08aAEaiVFHCTtF_98tGDxPE1_AW"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar (From JSON) -->
+<nav class="flex flex-col h-screen fixed left-0 top-0 z-40 w-sidebar-width bg-surface dark:bg-surface border-r border-outline-variant dark:border-outline-variant">
+<div class="p-6 border-b border-outline-variant">
+<h1 class="font-display-lg text-display-lg font-bold text-primary-container dark:text-primary-container tracking-tighter">OILTRACE</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-1 uppercase">Maritime Intelligence</p>
+</div>
+<div class="p-4">
+<button class="w-full bg-surface-container hover:bg-surface-variant text-primary-container border border-primary-container font-title-sm text-title-sm py-3 px-4 flex items-center justify-center gap-2 transition-colors duration-150 rounded">
+<span class="material-symbols-outlined text-primary-container">add</span>
+                New Investigation
+            </button>
+</div>
+<div class="flex-1 overflow-y-auto scroll-hidden px-2 py-4 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-title-sm text-title-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-primary-container dark:text-primary-container border-l-2 border-primary-container bg-surface-container-high dark:bg-surface-container-high opacity-90 transition-opacity" href="#">
+<span class="material-symbols-outlined">folder_open</span>
+<span class="font-title-sm text-title-sm">Cases</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">radar</span>
+<span class="font-title-sm text-title-sm">Detection</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">water</span>
+<span class="font-title-sm text-title-sm">Drift Analysis</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">directions_boat</span>
+<span class="font-title-sm text-title-sm">AIS Attribution</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="font-title-sm text-title-sm">Investigation Dossier</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">dns</span>
+<span class="font-title-sm text-title-sm">System Status</span>
+</a>
+</div>
+<div class="mt-auto border-t border-outline-variant p-2 flex flex-col gap-1">
+<div class="flex items-center gap-3 px-4 py-2 text-on-surface-variant font-label-caps text-label-caps uppercase">
+<span class="material-symbols-outlined text-[16px]">pending_actions</span>
+<span>Case Status</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-2 text-on-surface-variant font-label-caps text-label-caps uppercase">
+<span class="material-symbols-outlined text-[16px] text-green-500">sensors</span>
+<span>Backend Connected</span>
+</div>
+</div>
+</nav>
+<!-- Main Workspace Area -->
+<main class="flex-1 flex pt-16 ml-[320px] bg-background h-screen overflow-hidden gap-panel-gap">
+<!-- Center Pane: Geospatial Map -->
+<div class="flex-1 relative bg-surface-dim hairline-border m-panel-gap rounded overflow-hidden flex flex-col">
+<!-- Map Placeholder / Underlay -->
+<div class="absolute inset-0 z-0 bg-surface-container">
+<img class="w-full h-full object-cover opacity-60" data-alt="A highly detailed satellite map of the Arabian Sea near Mumbai offshore, rendered in a dark tactical operations theme with deep blues, stark blacks, and high contrast cyan geospatial grids. The map shows subtle radar sweeps and tactical overlay aesthetics." data-location="Mumbai Offshore" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLhSPFE1vCMPmRz4yGc2r8FxQX-qjVmyx73JC6RjkUD2kxekUvKRoHK4oLwlw4Q_3QsKz3SgwrunrMPWkFUkcXEo4dhQC6ZMuWsNA0QAHuFBSX4T1QGUW_-T5GbncL1_3xb-GBuBr4DuU-hMq8o2TzEY3AFWX18VTupvt847T0AzI8NiCMS0NYrvrugyDF7bo_snjXErhCSsUdVR9vUub-JGiBtUYSU4WsEJZNuAv0qhdobmKbD2F5"/>
+</div>
+<!-- Map Overlay Controls -->
+<div class="absolute top-4 left-4 z-10 flex flex-col gap-2">
+<div class="bg-surface-container/90 backdrop-blur-md hairline-border p-2 rounded flex flex-col gap-1 w-48">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase px-2 py-1">Layer Controls</span>
+<label class="flex items-center gap-2 px-2 py-1 hover:bg-surface-variant rounded cursor-pointer">
+<input checked="" class="form-checkbox text-primary-container bg-surface border-outline rounded-sm focus:ring-primary-container focus:ring-offset-surface" type="checkbox"/>
+<span class="font-code-data text-code-data text-on-surface">Spill Detection</span>
+</label>
+<label class="flex items-center gap-2 px-2 py-1 hover:bg-surface-variant rounded cursor-pointer">
+<input checked="" class="form-checkbox text-primary-container bg-surface border-outline rounded-sm focus:ring-primary-container focus:ring-offset-surface" type="checkbox"/>
+<span class="font-code-data text-code-data text-on-surface">Spill Centroid</span>
+</label>
+<label class="flex items-center gap-2 px-2 py-1 hover:bg-surface-variant rounded cursor-pointer">
+<input checked="" class="form-checkbox text-primary-container bg-surface border-outline rounded-sm focus:ring-primary-container focus:ring-offset-surface" type="checkbox"/>
+<span class="font-code-data text-code-data text-on-surface">Hindcast Particles</span>
+</label>
+<label class="flex items-center gap-2 px-2 py-1 hover:bg-surface-variant rounded cursor-pointer">
+<input class="form-checkbox text-primary-container bg-surface border-outline rounded-sm focus:ring-primary-container focus:ring-offset-surface" type="checkbox"/>
+<span class="font-code-data text-code-data text-on-surface-variant">AIS Tracks</span>
+</label>
+</div>
+</div>
+<!-- Map Context Widget -->
+<div class="absolute bottom-4 left-4 z-10">
+<div class="bg-surface-container/80 backdrop-blur-md hairline-border px-4 py-2 rounded flex items-center gap-4">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Coordinates</span>
+<span class="font-code-data text-code-data text-primary-container">18.9220° N, 72.8347° E</span>
+</div>
+<div class="h-6 w-px bg-outline-variant"></div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Zoom</span>
+<span class="font-code-data text-code-data text-on-surface">Z12 (Regional)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Pane: Investigation Panel -->
+<aside class="w-[400px] bg-surface-container hairline-border m-panel-gap ml-0 rounded overflow-y-auto scroll-hidden flex flex-col">
+<!-- Case Overview -->
+<div class="p-6 border-b border-outline-variant flex flex-col gap-4">
+<div class="flex justify-between items-start">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Investigation Details</h2>
+<span class="font-label-caps text-label-caps text-primary-container uppercase tracking-widest mt-1 block">Active Workspace</span>
+</div>
+<div class="bg-primary-container/10 border border-primary-container px-2 py-1 rounded">
+<span class="font-code-data text-code-data text-primary-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">my_location</span>
+                            Mumbai Offshore
+                        </span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 mt-2">
+<div class="flex flex-col gap-1 p-3 bg-surface-dim hairline-border rounded">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Case ID</span>
+<span class="font-code-data text-code-data text-on-surface">INV-2023-001</span>
+</div>
+<div class="flex flex-col gap-1 p-3 bg-surface-dim hairline-border rounded">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Status</span>
+<span class="font-code-data text-code-data text-primary-container flex items-center gap-1">
+<span class="h-2 w-2 rounded-full bg-primary-container animate-pulse"></span> Active
+                        </span>
+</div>
+<div class="flex flex-col gap-1 p-3 bg-surface-dim hairline-border rounded col-span-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Detection Time (UTC)</span>
+<span class="font-code-data text-code-data text-on-surface">2023-10-24 14:20:00Z</span>
+</div>
+</div>
+</div>
+<!-- Pipeline Progress Stepper -->
+<div class="p-6 flex-1">
+<h3 class="font-title-sm text-title-sm text-on-surface mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined">account_tree</span>
+                    Analysis Pipeline
+                </h3>
+<div class="relative pl-4 border-l border-outline-variant space-y-8 pb-8">
+<!-- Stage 1: Checked -->
+<div class="relative cursor-pointer group">
+<div class="absolute -left-[21px] top-1 h-3 w-3 rounded-full bg-primary-container ring-4 ring-surface-container group-hover:scale-110 transition-transform"></div>
+<div class="pl-6 flex flex-col gap-1">
+<span class="font-code-data text-code-data text-primary-container flex items-center gap-2">
+                                Data Validation <span class="material-symbols-outlined text-[16px]">check_circle</span>
+</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Completed • 0.2s</span>
+</div>
+</div>
+<!-- Stage 2: Checked -->
+<div class="relative cursor-pointer group">
+<div class="absolute -left-[21px] top-1 h-3 w-3 rounded-full bg-primary-container ring-4 ring-surface-container group-hover:scale-110 transition-transform"></div>
+<div class="pl-6 flex flex-col gap-1">
+<span class="font-code-data text-code-data text-primary-container flex items-center gap-2">
+                                SAR Detection <span class="material-symbols-outlined text-[16px]">check_circle</span>
+</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Completed • 4.5s</span>
+</div>
+</div>
+<!-- Stage 3: Checked -->
+<div class="relative cursor-pointer group">
+<div class="absolute -left-[21px] top-1 h-3 w-3 rounded-full bg-primary-container ring-4 ring-surface-container group-hover:scale-110 transition-transform"></div>
+<div class="pl-6 flex flex-col gap-1">
+<span class="font-code-data text-code-data text-primary-container flex items-center gap-2">
+                                Spill Characterization <span class="material-symbols-outlined text-[16px]">check_circle</span>
+</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Completed • 2.1s</span>
+</div>
+</div>
+<!-- Stage 4: Active/Loading -->
+<div class="relative p-3 -ml-4 bg-surface-dim focus-border rounded mr-2">
+<div class="absolute -left-[10px] top-4 h-4 w-4 rounded-full bg-surface-container border-2 border-primary-container flex items-center justify-center">
+<div class="h-1.5 w-1.5 bg-primary-container rounded-full animate-ping"></div>
+</div>
+<div class="pl-6 flex flex-col gap-2">
+<span class="font-code-data text-code-data text-primary-container flex items-center gap-2">
+                                Drift Hindcast <span class="material-symbols-outlined text-[16px] animate-spin">sync</span>
+</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Processing...</span>
+<!-- Progress Bar -->
+<div class="w-full h-1 bg-surface-container rounded overflow-hidden mt-1">
+<div class="h-full bg-primary-container w-[65%] rounded"></div>
+</div>
+</div>
+</div>
+<!-- Stage 5: Waiting -->
+<div class="relative cursor-not-allowed opacity-50">
+<div class="absolute -left-[21px] top-1 h-3 w-3 rounded-full bg-surface-variant ring-4 ring-surface-container border border-outline-variant"></div>
+<div class="pl-6 flex flex-col gap-1">
+<span class="font-code-data text-code-data text-on-surface-variant">Drift Forecast</span>
+<span class="font-label-caps text-label-caps text-outline uppercase">Pending Preceding Stage</span>
+</div>
+</div>
+<!-- Stage 6: Waiting (Clickable style demo) -->
+<div class="relative cursor-pointer group hover:opacity-100 opacity-50 transition-opacity">
+<div class="absolute -left-[21px] top-1 h-3 w-3 rounded-full bg-surface-variant ring-4 ring-surface-container border border-outline-variant group-hover:border-primary-container transition-colors"></div>
+<div class="pl-6 flex flex-col gap-1">
+<span class="font-code-data text-code-data text-on-surface-variant group-hover:text-primary-container transition-colors flex items-center justify-between">
+                                AIS Attribution <span class="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+</span>
+<span class="font-label-caps text-label-caps text-outline uppercase">Awaiting Activation</span>
+</div>
+</div>
+<!-- Stage 7: Waiting -->
+<div class="relative cursor-not-allowed opacity-50">
+<div class="absolute -left-[21px] top-1 h-3 w-3 rounded-full bg-surface-variant ring-4 ring-surface-container border border-outline-variant"></div>
+<div class="pl-6 flex flex-col gap-1">
+<span class="font-code-data text-code-data text-on-surface-variant">Investigation Dossier</span>
+<span class="font-label-caps text-label-caps text-outline uppercase">Final Step</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="p-6 border-t border-outline-variant bg-surface-container mt-auto">
+<button class="w-full bg-transparent hover:bg-surface-variant text-error-container border border-error-container font-title-sm text-title-sm py-2 px-4 rounded transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">cancel</span>
+                    Abort Processing
+                </button>
+</div>
+</aside>
+</main>
+</body></html>

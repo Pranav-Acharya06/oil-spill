@@ -2,45 +2,43 @@
   "case_id": "CASE-002_SINGAPORE_STRAIT",
   "model_used": {
     "model_id": "unet_sar_v1",
-    "name": "PyTorch SAR Multi-Class U-Net",
+    "name": "PyTorch SAR Dual-Pol Multi-Class U-Net",
     "architecture": "U-Net (Encoder-Decoder with Residual Skip Connections)",
-    "num_classes": 5,
+    "num_classes": 3,
     "classes": {
       "0": "Sea Surface",
       "1": "Oil Spill Slick",
-      "2": "Look-alike (Low Wind / Biogenic)",
-      "3": "Ship / Marine Vessel",
-      "4": "Land / Coastline"
+      "2": "Look-alike (Low Wind / Biogenic)"
     },
     "device": "cpu",
-    "input_resolution": "Adaptive [1, H, W]",
-    "weights_loaded": false
+    "input_resolution": "Adaptive [2, H, W]",
+    "weights_loaded": true
   },
   "filter_applied": "lee",
   "total_slicks_detected": 1,
-  "total_spill_area_sqkm": 0.622,
+  "total_spill_area_sqkm": 0.604,
   "primary_slick": {
     "slick_id": "SLICK-01",
-    "area_sqkm": 0.622,
-    "perimeter_km": 3.469,
+    "area_sqkm": 0.604,
+    "perimeter_km": 3.86,
     "centroid": {
-      "latitude": 1.292756,
-      "longitude": 103.863868
+      "latitude": 1.292827,
+      "longitude": 103.863729
     },
-    "elongation_ratio": 1.99,
-    "elongation": 1.99,
-    "orientation_deg": 86.4,
-    "circularity": 0.65,
-    "pixel_count": 6220,
+    "elongation_ratio": 1.97,
+    "elongation": 1.97,
+    "orientation_deg": 90.0,
+    "circularity": 0.509,
+    "pixel_count": 6040,
     "age_estimate": {
       "weathering_stage": "Fresh Discharge",
       "estimated_age_hours_range": [
-        0.5,
-        2.0
+        1.5,
+        3.5
       ],
-      "rough_age_hours_mean": 1.2,
-      "ap_ratio": 0.179,
-      "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; likely released within 2 hours."
+      "rough_age_hours_mean": 2.5,
+      "ap_ratio": 0.156,
+      "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; estimated release ~2.5 hours."
     }
   },
   "pixel_dimensions": [

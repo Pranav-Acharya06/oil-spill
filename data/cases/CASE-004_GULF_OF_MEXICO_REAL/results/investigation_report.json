@@ -1,0 +1,438 @@
+{
+  "report_id": "REP-CASE-004_GULF_OF_MEXICO_REAL-202612050440",
+  "generated_at": "2026-12-05T04:40:29.268945+00:00",
+  "case_id": "CASE-004_GULF_OF_MEXICO_REAL",
+  "case_name": "Gulf of Mexico Mississippi Canyon Fairway",
+  "region": "Gulf of Mexico / Offshore Louisiana",
+  "incident_summary": {
+    "sar_detection_epoch": "2024-04-18T14:30:00Z",
+    "total_spill_area_sqkm": 0.3777,
+    "total_slicks": 1,
+    "primary_slick_centroid": {
+      "latitude": 28.586245,
+      "longitude": -89.308542
+    },
+    "estimated_release_epoch": "2024-04-18T09:40:00+00:00",
+    "origin_search_centroid": {
+      "latitude": 28.470383,
+      "longitude": -89.160846
+    },
+    "origin_search_radius_km": 100.0,
+    "weathering_stage": "Weathered / Dispersed Patch"
+  },
+  "attribution_summary": {
+    "total_vessels_evaluated": 8,
+    "primary_culprit_identified": false,
+    "top_suspect_name": "Stena Bulk Polaris",
+    "top_suspect_mmsi": 367999888,
+    "top_suspect_confidence": 36.0,
+    "top_suspect_verdict": "EXONERATED / PASSING TRAFFIC"
+  },
+  "ranked_suspects": [
+    {
+      "mmsi": 367999888,
+      "imo": 9512345,
+      "vessel_name": "Stena Bulk Polaris",
+      "vessel_type": "Tanker - Crude Oil",
+      "is_suspect_seed": true,
+      "composite_score": 36.0,
+      "verdict": "EXONERATED / PASSING TRAFFIC",
+      "verdict_badge": "CLEARED",
+      "verdict_color": "#2ECC71",
+      "scorecard": {
+        "proximity": {
+          "score": 0.0,
+          "weight": 0.35,
+          "min_dist_km": 30.503
+        },
+        "alignment": {
+          "score": 85.0,
+          "weight": 0.2,
+          "avg_cog_deg": 134.9,
+          "points_in_window": 9,
+          "note": "Track heading 135\u00b0 aligns directly with origin coordinates."
+        },
+        "speed_anomaly": {
+          "score": 15.0,
+          "weight": 0.2,
+          "avg_speed_knots": 14.2,
+          "min_speed_in_window_knots": 13.6,
+          "implied_gap_speed_knots": null,
+          "speed_drop_pct": 4.0,
+          "note": "Consistent transit speed (avg 14.2 kts, min 13.6 kts)."
+        },
+        "ais_gap": {
+          "score": 40.0,
+          "weight": 0.15,
+          "max_gap_minutes": 90.0,
+          "gap_during_origin_window": false,
+          "gap_span": null,
+          "note": "AIS gap present (90 mins) outside direct origin window."
+        },
+        "vessel_type": {
+          "score": 100.0,
+          "weight": 0.1,
+          "risk_tier": "High Hydrocarbon Capacity",
+          "note": "Crude / Chemical Tanker"
+        }
+      },
+      "rank": 1
+    },
+    {
+      "mmsi": 367711000,
+      "imo": 9632870,
+      "vessel_name": "MT Eagle San Antonio",
+      "vessel_type": "Tanker - Crude Oil",
+      "is_suspect_seed": false,
+      "composite_score": 32.3,
+      "verdict": "EXONERATED / PASSING TRAFFIC",
+      "verdict_badge": "CLEARED",
+      "verdict_color": "#2ECC71",
+      "scorecard": {
+        "proximity": {
+          "score": 2.3,
+          "weight": 0.35,
+          "min_dist_km": 9.604
+        },
+        "alignment": {
+          "score": 85.0,
+          "weight": 0.2,
+          "avg_cog_deg": 134.7,
+          "points_in_window": 9,
+          "note": "Track heading 135\u00b0 aligns directly with origin coordinates."
+        },
+        "speed_anomaly": {
+          "score": 15.0,
+          "weight": 0.2,
+          "avg_speed_knots": 12.5,
+          "min_speed_in_window_knots": 12.4,
+          "implied_gap_speed_knots": null,
+          "speed_drop_pct": 0.5,
+          "note": "Consistent transit speed (avg 12.5 kts, min 12.4 kts)."
+        },
+        "ais_gap": {
+          "score": 10.0,
+          "weight": 0.15,
+          "max_gap_minutes": 10.0,
+          "gap_during_origin_window": false,
+          "gap_span": null,
+          "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+        },
+        "vessel_type": {
+          "score": 100.0,
+          "weight": 0.1,
+          "risk_tier": "High Hydrocarbon Capacity",
+          "note": "Crude / Chemical Tanker"
+        }
+      },
+      "rank": 2
+    },
+    {
+      "mmsi": 368502000,
+      "imo": 9498210,
+      "vessel_name": "Pelican State Tanker",
+      "vessel_type": "Tanker - Chemical",
+      "is_suspect_seed": false,
+      "composite_score": 32.0,
+      "verdict": "EXONERATED / PASSING TRAFFIC",
+      "verdict_badge": "CLEARED",
+      "verdict_color": "#2ECC71",
+      "scorecard": {
+        "proximity": {
+          "score": 1.3,
+          "weight": 0.35,
+          "min_dist_km": 10.299
+        },
+        "alignment": {
+          "score": 85.0,
+          "weight": 0.2,
+          "avg_cog_deg": 134.8,
+          "points_in_window": 9,
+          "note": "Track heading 135\u00b0 aligns directly with origin coordinates."
+        },
+        "speed_anomaly": {
+          "score": 15.0,
+          "weight": 0.2,
+          "avg_speed_knots": 12.5,
+          "min_speed_in_window_knots": 12.2,
+          "implied_gap_speed_knots": null,
+          "speed_drop_pct": 2.2,
+          "note": "Consistent transit speed (avg 12.5 kts, min 12.2 kts)."
+        },
+        "ais_gap": {
+          "score": 10.0,
+          "weight": 0.15,
+          "max_gap_minutes": 10.0,
+          "gap_during_origin_window": false,
+          "gap_span": null,
+          "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+        },
+        "vessel_type": {
+          "score": 100.0,
+          "weight": 0.1,
+          "risk_tier": "High Hydrocarbon Capacity",
+          "note": "Crude / Chemical Tanker"
+        }
+      },
+      "rank": 3
+    },
+    {
+      "mmsi": 369888000,
+      "imo": 9348637,
+      "vessel_name": "Maersk Denver",
+      "vessel_type": "Cargo - Container Ship",
+      "is_suspect_seed": false,
+      "composite_score": 29.8,
+      "verdict": "EXONERATED / PASSING TRAFFIC",
+      "verdict_badge": "CLEARED",
+      "verdict_color": "#2ECC71",
+      "scorecard": {
+        "proximity": {
+          "score": 2.4,
+          "weight": 0.35,
+          "min_dist_km": 9.546
+        },
+        "alignment": {
+          "score": 85.0,
+          "weight": 0.2,
+          "avg_cog_deg": 135.1,
+          "points_in_window": 9,
+          "note": "Track heading 135\u00b0 aligns directly with origin coordinates."
+        },
+        "speed_anomaly": {
+          "score": 15.0,
+          "weight": 0.2,
+          "avg_speed_knots": 12.5,
+          "min_speed_in_window_knots": 12.4,
+          "implied_gap_speed_knots": null,
+          "speed_drop_pct": 0.9,
+          "note": "Consistent transit speed (avg 12.5 kts, min 12.4 kts)."
+        },
+        "ais_gap": {
+          "score": 10.0,
+          "weight": 0.15,
+          "max_gap_minutes": 10.0,
+          "gap_during_origin_window": false,
+          "gap_span": null,
+          "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+        },
+        "vessel_type": {
+          "score": 75.0,
+          "weight": 0.1,
+          "risk_tier": "Medium (Heavy Fuel Oil / Bilge)",
+          "note": "Commercial Cargo / Container Vessel"
+        }
+      },
+      "rank": 4
+    },
+    {
+      "mmsi": 367098230,
+      "imo": 9541230,
+      "vessel_name": "Gulf Coast Carrier",
+      "vessel_type": "Cargo - Bulk Carrier",
+      "is_suspect_seed": false,
+      "composite_score": 29.0,
+      "verdict": "EXONERATED / PASSING TRAFFIC",
+      "verdict_badge": "CLEARED",
+      "verdict_color": "#2ECC71",
+      "scorecard": {
+        "proximity": {
+          "score": 0.0,
+          "weight": 0.35,
+          "min_dist_km": 21.002
+        },
+        "alignment": {
+          "score": 85.0,
+          "weight": 0.2,
+          "avg_cog_deg": 135.6,
+          "points_in_window": 9,
+          "note": "Track heading 136\u00b0 aligns directly with origin coordinates."
+        },
+        "speed_anomaly": {
+          "score": 15.0,
+          "weight": 0.2,
+          "avg_speed_knots": 12.5,
+          "min_speed_in_window_knots": 12.1,
+          "implied_gap_speed_knots": null,
+          "speed_drop_pct": 3.6,
+          "note": "Consistent transit speed (avg 12.5 kts, min 12.1 kts)."
+        },
+        "ais_gap": {
+          "score": 10.0,
+          "weight": 0.15,
+          "max_gap_minutes": 10.0,
+          "gap_during_origin_window": false,
+          "gap_span": null,
+          "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+        },
+        "vessel_type": {
+          "score": 75.0,
+          "weight": 0.1,
+          "risk_tier": "Medium (Heavy Fuel Oil / Bilge)",
+          "note": "Commercial Cargo / Container Vessel"
+        }
+      },
+      "rank": 5
+    },
+    {
+      "mmsi": 367540000,
+      "imo": 9712050,
+      "vessel_name": "Harvey Supporter",
+      "vessel_type": "Tug / Service",
+      "is_suspect_seed": false,
+      "composite_score": 25.0,
+      "verdict": "EXONERATED / PASSING TRAFFIC",
+      "verdict_badge": "CLEARED",
+      "verdict_color": "#2ECC71",
+      "scorecard": {
+        "proximity": {
+          "score": 0.0,
+          "weight": 0.35,
+          "min_dist_km": 20.607
+        },
+        "alignment": {
+          "score": 85.0,
+          "weight": 0.2,
+          "avg_cog_deg": 135.1,
+          "points_in_window": 9,
+          "note": "Track heading 135\u00b0 aligns directly with origin coordinates."
+        },
+        "speed_anomaly": {
+          "score": 15.0,
+          "weight": 0.2,
+          "avg_speed_knots": 12.5,
+          "min_speed_in_window_knots": 12.3,
+          "implied_gap_speed_knots": null,
+          "speed_drop_pct": 1.2,
+          "note": "Consistent transit speed (avg 12.5 kts, min 12.3 kts)."
+        },
+        "ais_gap": {
+          "score": 10.0,
+          "weight": 0.15,
+          "max_gap_minutes": 10.0,
+          "gap_during_origin_window": false,
+          "gap_span": null,
+          "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+        },
+        "vessel_type": {
+          "score": 35.0,
+          "weight": 0.1,
+          "risk_tier": "Low-Medium",
+          "note": "Service / Tug Vessel"
+        }
+      },
+      "rank": 6
+    },
+    {
+      "mmsi": 368142000,
+      "imo": 9845120,
+      "vessel_name": "Seacor Marine Navigator",
+      "vessel_type": "Tug / Service",
+      "is_suspect_seed": false,
+      "composite_score": 25.0,
+      "verdict": "EXONERATED / PASSING TRAFFIC",
+      "verdict_badge": "CLEARED",
+      "verdict_color": "#2ECC71",
+      "scorecard": {
+        "proximity": {
+          "score": 0.0,
+          "weight": 0.35,
+          "min_dist_km": 20.67
+        },
+        "alignment": {
+          "score": 85.0,
+          "weight": 0.2,
+          "avg_cog_deg": 135.2,
+          "points_in_window": 9,
+          "note": "Track heading 135\u00b0 aligns directly with origin coordinates."
+        },
+        "speed_anomaly": {
+          "score": 15.0,
+          "weight": 0.2,
+          "avg_speed_knots": 12.5,
+          "min_speed_in_window_knots": 11.9,
+          "implied_gap_speed_knots": null,
+          "speed_drop_pct": 4.3,
+          "note": "Consistent transit speed (avg 12.5 kts, min 11.9 kts)."
+        },
+        "ais_gap": {
+          "score": 10.0,
+          "weight": 0.15,
+          "max_gap_minutes": 10.0,
+          "gap_during_origin_window": false,
+          "gap_span": null,
+          "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+        },
+        "vessel_type": {
+          "score": 35.0,
+          "weight": 0.1,
+          "risk_tier": "Low-Medium",
+          "note": "Service / Tug Vessel"
+        }
+      },
+      "rank": 7
+    },
+    {
+      "mmsi": 367689000,
+      "imo": 9812400,
+      "vessel_name": "C-Pacer",
+      "vessel_type": "Tug / Service",
+      "is_suspect_seed": false,
+      "composite_score": 25.0,
+      "verdict": "EXONERATED / PASSING TRAFFIC",
+      "verdict_badge": "CLEARED",
+      "verdict_color": "#2ECC71",
+      "scorecard": {
+        "proximity": {
+          "score": 0.0,
+          "weight": 0.35,
+          "min_dist_km": 31.843
+        },
+        "alignment": {
+          "score": 85.0,
+          "weight": 0.2,
+          "avg_cog_deg": 135.0,
+          "points_in_window": 9,
+          "note": "Track heading 135\u00b0 aligns directly with origin coordinates."
+        },
+        "speed_anomaly": {
+          "score": 15.0,
+          "weight": 0.2,
+          "avg_speed_knots": 12.5,
+          "min_speed_in_window_knots": 12.1,
+          "implied_gap_speed_knots": null,
+          "speed_drop_pct": 3.0,
+          "note": "Consistent transit speed (avg 12.5 kts, min 12.1 kts)."
+        },
+        "ais_gap": {
+          "score": 10.0,
+          "weight": 0.15,
+          "max_gap_minutes": 10.0,
+          "gap_during_origin_window": false,
+          "gap_span": null,
+          "note": "Normal regular AIS broadcast interval (max gap: 10 mins)."
+        },
+        "vessel_type": {
+          "score": 35.0,
+          "weight": 0.1,
+          "risk_tier": "Low-Medium",
+          "note": "Service / Tug Vessel"
+        }
+      },
+      "rank": 8
+    }
+  ],
+  "forensic_timeline_events": [
+    {
+      "stage": "Transit Approach",
+      "description": "Vessel 'Stena Bulk Polaris' on northeast transit toward the designated origin corridor.",
+      "status": "NORMAL_TELEMETRY"
+    },
+    {
+      "stage": "Spill Origin Coincidence",
+      "description": "Calculated trajectory intersects within 30.50 km of hindcast centroid at estimated release epoch.",
+      "status": "HIGH_CONFIDENCE_MATCH"
+    }
+  ],
+  "methodology_disclaimer": "Attribution generated via automated multi-sensor fusion: Sentinel-1 C-SAR multi-class segmentation, 2D Lagrangian hydrodynamic/wind leeway particle hindcasting, and MarineCadastre AIS spatio-temporal trajectory analysis. Scores reflect probabilistic confidence under ISO maritime forensic standards."
+}

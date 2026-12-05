@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OILTRACE - SAR Detection</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config from Style Guidance -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-container": "#555960",
+                    "background": "#051424",
+                    "secondary-fixed": "#dde3ee",
+                    "on-secondary-fixed-variant": "#414750",
+                    "on-secondary": "#2b3139",
+                    "tertiary": "#eaecf5",
+                    "on-tertiary": "#2d3137",
+                    "on-tertiary-fixed": "#181c22",
+                    "primary-fixed-dim": "#00daf3",
+                    "on-tertiary-fixed-variant": "#43474e",
+                    "primary-container": "#00e5ff",
+                    "inverse-on-surface": "#233143",
+                    "tertiary-container": "#cdd0d9",
+                    "on-surface-variant": "#bac9cc",
+                    "on-primary-container": "#00626e",
+                    "secondary-container": "#464c55",
+                    "surface": "#051424",
+                    "on-secondary-fixed": "#161c24",
+                    "tertiary-fixed": "#dfe2eb",
+                    "surface-bright": "#2c3a4c",
+                    "surface-dim": "#051424",
+                    "surface-variant": "#273647",
+                    "surface-container-low": "#0d1c2d",
+                    "inverse-primary": "#006875",
+                    "on-secondary-container": "#b6bcc7",
+                    "surface-tint": "#00daf3",
+                    "secondary": "#c1c7d2",
+                    "on-error-container": "#ffdad6",
+                    "inverse-surface": "#d4e4fa",
+                    "on-background": "#d4e4fa",
+                    "on-primary-fixed": "#001f24",
+                    "tertiary-fixed-dim": "#c3c6cf",
+                    "surface-container-highest": "#273647",
+                    "surface-container": "#122131",
+                    "on-error": "#690005",
+                    "primary": "#c3f5ff",
+                    "on-primary-fixed-variant": "#004f58",
+                    "error-container": "#93000a",
+                    "outline": "#849396",
+                    "error": "#ffb4ab",
+                    "on-primary": "#00363d",
+                    "on-surface": "#d4e4fa",
+                    "outline-variant": "#3b494c",
+                    "secondary-fixed-dim": "#c1c7d2",
+                    "primary-fixed": "#9cf0ff",
+                    "surface-container-high": "#1c2b3c",
+                    "surface-container-lowest": "#010f1f"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "container-padding": "16px",
+                    "gutter": "12px",
+                    "panel-gap": "2px",
+                    "sidebar-width": "320px",
+                    "unit": "4px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "code-data": ["JetBrains Mono"],
+                    "title-sm": ["Inter"],
+                    "label-caps": ["Inter"],
+                    "headline-md": ["Inter"]
+            },
+            "fontSize": {
+                    "body-md": ["14px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "display-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "code-data": ["13px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                    "title-sm": ["16px", {"lineHeight": "1.5", "fontWeight": "600"}],
+                    "label-caps": ["11px", {"lineHeight": "1", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Custom scrollbar for data density panels */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: theme('colors.surface-container-low');
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.outline-variant');
+            border-radius: theme('borderRadius.DEFAULT');
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.outline');
+        }
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .layer-toggle-btn.active {
+            background-color: theme('colors.primary-container');
+            color: theme('colors.on-primary-container');
+            border-color: theme('colors.primary-container');
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface h-screen overflow-hidden flex font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- SideNavBar (from JSON) -->
+<nav class="bg-surface dark:bg-surface border-r border-outline-variant dark:border-outline-variant flex flex-col h-screen fixed left-0 top-0 z-40 w-[320px]">
+<!-- Header -->
+<div class="p-container-padding border-b border-outline-variant flex items-center gap-3">
+<img alt="User profile" class="w-10 h-10 rounded-full border border-outline-variant object-cover" data-alt="A minimalist, highly technical profile avatar or insignia suitable for a high-security maritime intelligence platform, utilizing dark tones and sharp geometric forms." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4nWoMJy0e1JlG_QJHLVhCOkRVOnrCw6pfRfqbbmkAH0f7Jru0SXZUcZZmpibMwpsSO-YCYcosbTOqCKzqjcVxK7igqODzVu1bVjvSYDyOkC9sYoXEv-Mw5UAx-SiHbET6Hc5Km6v7_mOwaWvsVaZTX7OCnoxh33qUJdZhOJzqeqwQnCNGmoqo1UCdFzdTbobHsQ5iEZh_WxeZv4LbM4WUpEh-J6-OE30TC3Oz2kdlFkIXUhPNGi3s"/>
+<div>
+<h1 class="font-display-lg text-display-lg font-bold text-primary-container dark:text-primary-container tracking-tighter">OILTRACE</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase">Maritime Intelligence</p>
+</div>
+</div>
+<!-- Main Tabs -->
+<div class="flex-1 overflow-y-auto py-4 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-container-padding py-2 font-title-sm text-title-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-3 px-container-padding py-2 font-title-sm text-title-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">folder_open</span>
+                Cases
+            </a>
+<!-- Active Tab -->
+<a class="flex items-center gap-3 px-container-padding py-2 font-title-sm text-title-sm text-primary-container dark:text-primary-container border-l-2 border-primary-container bg-surface-container-high dark:bg-surface-container-high opacity-90 transition-opacity" href="#">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">radar</span>
+                Detection
+            </a>
+<a class="flex items-center gap-3 px-container-padding py-2 font-title-sm text-title-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">water</span>
+                Drift Analysis
+            </a>
+<a class="flex items-center gap-3 px-container-padding py-2 font-title-sm text-title-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">directions_boat</span>
+                AIS Attribution
+            </a>
+<a class="flex items-center gap-3 px-container-padding py-2 font-title-sm text-title-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">description</span>
+                Investigation Dossier
+            </a>
+<a class="flex items-center gap-3 px-container-padding py-2 font-title-sm text-title-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface hover:bg-surface-variant dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg">dns</span>
+                System Status
+            </a>
+</div>
+<!-- CTA -->
+<div class="p-container-padding">
+<button class="w-full bg-primary-container text-background font-title-sm text-title-sm py-2 rounded flex items-center justify-center gap-2 hover:bg-primary-fixed transition-colors">
+<span class="material-symbols-outlined text-sm">add</span>
+                New Investigation
+            </button>
+</div>
+<!-- Footer Tabs -->
+<div class="border-t border-outline-variant p-2 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-container-padding py-1.5 font-label-caps text-label-caps text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">pending_actions</span>
+                Case Status
+            </a>
+<a class="flex items-center gap-3 px-container-padding py-1.5 font-label-caps text-label-caps text-primary-container hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">sensors</span>
+                Backend Connected
+            </a>
+</div>
+</nav>
+<!-- TopAppBar (from JSON) -->
+<header class="bg-surface-container dark:bg-surface-container border-b border-outline-variant dark:border-outline-variant flex justify-between items-center w-full h-16 px-gutter ml-[320px] fixed top-0 right-0 z-30">
+<!-- Search / Nav Links -->
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+<input class="bg-surface-container-highest border border-outline-variant rounded pl-9 pr-3 py-1.5 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all w-64 placeholder:text-on-surface-variant" placeholder="Search coordinates, IMO..." type="text"/>
+</div>
+<div class="flex items-center gap-1 border-l border-outline-variant pl-4 ml-2">
+<a class="text-primary-container dark:text-primary-container font-title-sm text-title-sm hover:text-primary-fixed transition-all px-2 py-1 rounded hover:bg-surface-variant" href="#">Current Case: EXXON_VALDEZ_REF</a>
+</div>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-4">
+<span class="px-3 py-1 border border-primary-container text-primary-container font-label-caps text-label-caps rounded flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+                Investigation Active
+            </span>
+<div class="flex items-center gap-2 border-l border-outline-variant pl-4">
+<button class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:text-primary-container hover:bg-surface-variant transition-all">
+<span class="material-symbols-outlined text-lg">notifications</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:text-primary-container hover:bg-surface-variant transition-all">
+<span class="material-symbols-outlined text-lg">settings</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:text-primary-container hover:bg-surface-variant transition-all">
+<span class="material-symbols-outlined text-lg">help</span>
+</button>
+</div>
+<img alt="Analyst profile" class="w-8 h-8 rounded border border-outline-variant object-cover ml-2" data-alt="A stark, high-contrast headshot of an intelligence analyst in a dimly lit operations center. Cyan rim lighting accentuates facial features against a pitch-black background, conveying intense focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKvyjPYsIxNVvOrqw_SwmPge-uxz5tFaveiRwLJPapumtvTHFImMoGwWvvxzqGBzkgX1_XnQGx2FKjbOQ2dh-ymnNIoj96sGPnHvsv2EX_Z71_T4VoUkt6nbZ9BZo0Lm01dm14Taif03TgPwR3NsynI9KbTUg3GMm1Wo8mXf4jnEFBI5k43QL40MDdNhhvSzmcBjxepjNFsyNFX92hkDtFIIosue8BphcVs0zACkn-r2fKD9UWDdYH"/>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="ml-[320px] mt-16 w-[calc(100%-320px)] h-[calc(100vh-64px)] p-panel-gap bg-background flex gap-panel-gap">
+<!-- Left Pane: SAR Image Viewer -->
+<section class="flex-1 bg-surface-container flex flex-col border border-outline-variant relative overflow-hidden">
+<!-- Viewer Toolbar -->
+<div class="h-12 border-b border-outline-variant bg-surface-container-lowest flex items-center justify-between px-container-padding shrink-0 z-10">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-lg">satellite_alt</span>
+<span class="font-title-sm text-title-sm text-on-surface">Sentinel-1 VV Polarization</span>
+<span class="font-code-data text-code-data text-on-surface-variant ml-2">ACQ: 2023-10-24T14:32:00Z</span>
+</div>
+<!-- Layer Controls -->
+<div class="flex bg-surface-container-highest rounded border border-outline-variant overflow-hidden" id="layer-controls">
+<button class="layer-toggle-btn px-4 py-1.5 font-label-caps text-label-caps text-on-surface-variant hover:bg-surface-variant transition-colors" data-layer="original">Original</button>
+<button class="layer-toggle-btn px-4 py-1.5 font-label-caps text-label-caps text-on-surface-variant hover:bg-surface-variant border-l border-outline-variant transition-colors" data-layer="mask">Mask</button>
+<button class="layer-toggle-btn active px-4 py-1.5 font-label-caps text-label-caps hover:bg-surface-variant border-l border-outline-variant transition-colors" data-layer="overlay">Overlay</button>
+</div>
+</div>
+<!-- Image Canvas Area -->
+<div class="flex-1 relative bg-surface-container-lowest w-full h-full overflow-hidden cursor-crosshair group">
+<!-- Base Image Layer -->
+<div class="absolute inset-0 bg-cover bg-center transition-opacity duration-300" data-alt="A high-resolution, stark black-and-white Synthetic Aperture Radar (SAR) satellite image of the ocean surface. The water appears as varying shades of dark gray with a distinct, amorphous, completely pitch-black anomaly indicating an oil slick suppressing capillary waves." id="layer-img-base" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBAGP9bWqKIEvqnHrABJYlD-Cix9ikCKgVW2FyXQ0FwTV4xqFMjbMNnLzJL2LDqOa0uSWzM_ruqLX_gHPH50Wdmu1OZaGi6Ffh_ksk3rXqqdMLCv6r3o_rdAvlhhBGOMJjN3BM8G-yt9cx8bBL5Xw6tJ8cu98S75tghD0uA96rsDU_vhTnf7fSLeBVP9kYplIHPFcrDb-ECoL-Df8e6LwFxeoYd1DEvJTy-3KCUkkMFCVYfppCojy_q')"></div>
+<!-- Segmentation Mask Overlay -->
+<div class="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-screen transition-opacity duration-300" data-alt="A deep black background with a complex, solid cyan geometric shape that perfectly outlines a massive marine oil spill. The edges are ragged and organic, displaying high-contrast fluorescent cyan against total darkness, typical of a machine learning segmentation output." id="layer-img-mask" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBeBXo-vJr4gM-vCjoznf6G3TnjazCfCshrYPuNQ4qSbPOyyULqpfKRY2Eo7WsiTV9EqpMHp85KGUJ4VHwnpH0Kj9vQrTJh3FAHjSuLyOD5DI9ExNhnHzHvR2woZsvXjjzJ_r8P38w9BVOjSuY843Bed0XVxGFUlzTh7yoW0LBvCa5bCtngfD2GPg_nyIuj2TGFltINwZBjTjnRXddvZ7H4iyKlyR8lZndnKutFypF0uvDetX_9Eag3')"></div>
+<!-- Crosshairs & Scale (Decorative UI) -->
+<div class="absolute top-1/2 left-0 w-full h-[1px] bg-primary-container/20 pointer-events-none group-hover:bg-primary-container/40 transition-colors"></div>
+<div class="absolute top-0 left-1/2 w-[1px] h-full bg-primary-container/20 pointer-events-none group-hover:bg-primary-container/40 transition-colors"></div>
+<div class="absolute bottom-4 right-4 bg-surface-container/80 backdrop-blur-sm border border-outline-variant px-2 py-1 font-code-data text-code-data text-on-surface-variant flex items-center gap-2">
+<div class="w-12 h-1 bg-on-surface-variant"></div>
+                    10 km
+                </div>
+<div class="absolute top-4 left-4 flex flex-col gap-1">
+<span class="font-code-data text-code-data text-primary-container bg-surface/50 backdrop-blur px-1.5 rounded">LAT: 52° 14' 32" N</span>
+<span class="font-code-data text-code-data text-primary-container bg-surface/50 backdrop-blur px-1.5 rounded">LON: 10° 22' 15" W</span>
+</div>
+</div>
+</section>
+<!-- Right Pane: Detection Results Panel -->
+<aside class="w-[400px] bg-surface-container flex flex-col border border-outline-variant shrink-0">
+<!-- Header -->
+<div class="p-4 border-b border-outline-variant bg-surface-container-low flex justify-between items-start">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-1">Oil Spill Detected</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Anomaly ID: <span class="font-code-data text-primary-container">OS-20231024-01</span></p>
+</div>
+<div class="flex flex-col items-end">
+<span class="bg-primary-container/10 border border-primary-container text-primary-container px-2 py-1 rounded font-label-caps text-label-caps flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+                        94% CONFIDENCE
+                    </span>
+<span class="text-[10px] text-on-surface-variant mt-1 uppercase font-semibold tracking-wider">High Alert</span>
+</div>
+</div>
+<!-- Scrollable Content -->
+<div class="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+<!-- Metrics Grid -->
+<div>
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-2">Morphological Analysis</h3>
+<div class="grid grid-cols-2 gap-2">
+<div class="bg-surface-container-highest border border-outline-variant p-3 rounded">
+<div class="font-label-caps text-label-caps text-on-surface-variant mb-1">Area</div>
+<div class="font-code-data text-code-data text-on-surface text-lg">12.4 <span class="text-sm text-on-surface-variant">km²</span></div>
+</div>
+<div class="bg-surface-container-highest border border-outline-variant p-3 rounded">
+<div class="font-label-caps text-label-caps text-on-surface-variant mb-1">Perimeter</div>
+<div class="font-code-data text-code-data text-on-surface text-lg">34.2 <span class="text-sm text-on-surface-variant">km</span></div>
+</div>
+<div class="bg-surface-container-highest border border-outline-variant p-3 rounded">
+<div class="font-label-caps text-label-caps text-on-surface-variant mb-1">Elongation Ratio</div>
+<div class="font-code-data text-code-data text-primary-container text-lg">4.2</div>
+</div>
+<div class="bg-surface-container-highest border border-outline-variant p-3 rounded">
+<div class="font-label-caps text-label-caps text-on-surface-variant mb-1">Shape Complexity</div>
+<div class="font-code-data text-code-data text-error text-lg">High</div>
+</div>
+</div>
+</div>
+<!-- Methodology Flow -->
+<div class="border border-outline-variant rounded bg-surface-container-lowest p-3">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-3">Processing Pipeline</h3>
+<div class="flex flex-col gap-2 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-[1px] before:bg-outline-variant">
+<div class="flex items-center gap-3 relative z-10">
+<div class="w-6 h-6 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[12px] text-primary-container">check</span>
+</div>
+<div>
+<div class="font-title-sm text-[13px] text-on-surface">SAR Preprocessing</div>
+<div class="font-body-md text-[11px] text-on-surface-variant">Speckle filtering &amp; radiometric calibration</div>
+</div>
+</div>
+<div class="flex items-center gap-3 relative z-10">
+<div class="w-6 h-6 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[12px] text-primary-container">check</span>
+</div>
+<div>
+<div class="font-title-sm text-[13px] text-on-surface">U-Net Deep Learning</div>
+<div class="font-body-md text-[11px] text-on-surface-variant">Semantic segmentation executed in 1.2s</div>
+</div>
+</div>
+<div class="flex items-center gap-3 relative z-10">
+<div class="w-6 h-6 rounded-full bg-primary-container border border-primary-container flex items-center justify-center shrink-0 shadow-[0_0_8px_rgba(0,229,255,0.4)]">
+<span class="material-symbols-outlined text-[12px] text-on-primary-container">analytics</span>
+</div>
+<div>
+<div class="font-title-sm text-[13px] text-primary-container">Characterization</div>
+<div class="font-body-md text-[11px] text-on-surface-variant">Feature extraction complete</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Shape Metrics Visualization (Radar Chart Placeholder) -->
+<div>
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-2">Feature Fingerprint</h3>
+<div class="bg-surface-container-lowest border border-outline-variant h-48 rounded relative flex items-center justify-center overflow-hidden">
+<!-- Simulated Radar Chart using SVG -->
+<svg class="w-full h-full opacity-80" data-alt="A stylized, technical radar chart set against a dark grid. The chart features concentric hexagonal rings in subtle gray, with a central filled polygon drawn in sharp cyan lines and a semi-transparent cyan fill, representing high-dimensional data metrics in a command center interface." viewbox="0 0 100 100">
+<!-- Background Grid -->
+<polygon class="text-outline-variant" fill="none" points="50,5 90,27 90,72 50,95 10,72 10,27" stroke="currentColor" stroke-width="0.5"></polygon>
+<polygon class="text-outline-variant" fill="none" points="50,20 77,35 77,65 50,80 23,65 23,35" stroke="currentColor" stroke-width="0.5"></polygon>
+<polygon class="text-outline-variant" fill="none" points="50,35 63,42 63,57 50,65 37,57 37,42" stroke="currentColor" stroke-width="0.5"></polygon>
+<!-- Axes -->
+<line class="text-outline-variant" stroke="currentColor" stroke-width="0.5" x1="50" x2="50" y1="50" y2="5"></line>
+<line class="text-outline-variant" stroke="currentColor" stroke-width="0.5" x1="50" x2="90" y1="50" y2="27"></line>
+<line class="text-outline-variant" stroke="currentColor" stroke-width="0.5" x1="50" x2="90" y1="50" y2="72"></line>
+<line class="text-outline-variant" stroke="currentColor" stroke-width="0.5" x1="50" x2="50" y1="50" y2="95"></line>
+<line class="text-outline-variant" stroke="currentColor" stroke-width="0.5" x1="50" x2="10" y1="50" y2="72"></line>
+<line class="text-outline-variant" stroke="currentColor" stroke-width="0.5" x1="50" x2="10" y1="50" y2="27"></line>
+<!-- Data Polygon -->
+<polygon class="text-primary-container fill-primary-container/20 drop-shadow-[0_0_5px_rgba(0,229,255,0.5)]" fill="currentColor" points="50,15 85,30 70,68 50,90 20,60 15,35" stroke="currentColor" stroke-width="1.5"></polygon>
+</svg>
+<!-- Labels (Absolute positioned over SVG) -->
+<span class="absolute top-2 left-1/2 -translate-x-1/2 font-label-caps text-[9px] text-on-surface-variant">Regularity</span>
+<span class="absolute top-1/4 right-2 font-label-caps text-[9px] text-on-surface-variant">Contrast</span>
+<span class="absolute bottom-1/4 right-2 font-label-caps text-[9px] text-on-surface-variant">Extent</span>
+<span class="absolute bottom-2 left-1/2 -translate-x-1/2 font-label-caps text-[9px] text-on-surface-variant">Orientation</span>
+<span class="absolute bottom-1/4 left-2 font-label-caps text-[9px] text-on-surface-variant">Texture</span>
+<span class="absolute top-1/4 left-2 font-label-caps text-[9px] text-on-surface-variant">Gradient</span>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-low flex gap-2">
+<button class="flex-1 border border-primary-container text-primary-container font-title-sm text-title-sm py-2 rounded hover:bg-primary-container/10 transition-colors">Discard</button>
+<button class="flex-1 bg-primary-container text-background font-title-sm text-title-sm py-2 rounded hover:bg-primary-fixed transition-colors">Log Finding</button>
+</div>
+</aside>
+</main>
+<!-- Simple interaction script for layer toggling -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btns = document.querySelectorAll('.layer-toggle-btn');
+            const layerBase = document.getElementById('layer-img-base');
+            const layerMask = document.getElementById('layer-img-mask');
+
+            btns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    // Update active state on buttons
+                    btns.forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+
+                    const mode = e.target.dataset.layer;
+                    
+                    if (mode === 'original') {
+                        layerBase.style.opacity = '1';
+                        layerMask.style.opacity = '0';
+                    } else if (mode === 'mask') {
+                        layerBase.style.opacity = '0';
+                        layerMask.style.opacity = '1';
+                        // Keep mix-blend-screen but against dark bg it shows fine
+                    } else if (mode === 'overlay') {
+                        layerBase.style.opacity = '1';
+                        layerMask.style.opacity = '0.4';
+                    }
+                });
+            });
+        });
+    </script>
+</body></html>

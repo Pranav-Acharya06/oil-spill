@@ -12,24 +12,28 @@
               1.295508
             ],
             [
-              103.816797,
-              1.278418
+              103.813867,
+              1.279785
             ],
             [
               103.861719,
               1.270898
             ],
             [
-              103.902734,
-              1.275684
+              103.908594,
+              1.277734
             ],
             [
-              103.926172,
-              1.292773
+              103.925195,
+              1.290039
             ],
             [
-              103.910547,
-              1.307129
+              103.922266,
+              1.300293
+            ],
+            [
+              103.904687,
+              1.30918
             ],
             [
               103.867578,
@@ -48,26 +52,26 @@
       },
       "properties": {
         "slick_id": "SLICK-01",
-        "area_sqkm": 0.622,
-        "perimeter_km": 3.469,
+        "area_sqkm": 0.604,
+        "perimeter_km": 3.86,
         "centroid": {
-          "latitude": 1.292756,
-          "longitude": 103.863868
+          "latitude": 1.292827,
+          "longitude": 103.863729
         },
-        "elongation_ratio": 1.99,
-        "elongation": 1.99,
-        "orientation_deg": 86.4,
-        "circularity": 0.65,
-        "pixel_count": 6220,
+        "elongation_ratio": 1.97,
+        "elongation": 1.97,
+        "orientation_deg": 90.0,
+        "circularity": 0.509,
+        "pixel_count": 6040,
         "age_estimate": {
           "weathering_stage": "Fresh Discharge",
           "estimated_age_hours_range": [
-            0.5,
-            2.0
+            1.5,
+            3.5
           ],
-          "rough_age_hours_mean": 1.2,
-          "ap_ratio": 0.179,
-          "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; likely released within 2 hours."
+          "rough_age_hours_mean": 2.5,
+          "ap_ratio": 0.156,
+          "morphological_note": "Cohesive, dense slick core with minimal edge dispersion; estimated release ~2.5 hours."
         }
       }
     }

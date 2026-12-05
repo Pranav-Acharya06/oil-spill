@@ -1,0 +1,50 @@
+{
+  "case_id": "CASE-004_GULF_OF_MEXICO_REAL",
+  "model_used": {
+    "model_id": "unet_sar_v1",
+    "name": "PyTorch SAR Dual-Pol Multi-Class U-Net",
+    "architecture": "U-Net (Encoder-Decoder with Residual Skip Connections)",
+    "num_classes": 3,
+    "classes": {
+      "0": "Sea Surface",
+      "1": "Oil Spill Slick",
+      "2": "Look-alike (Low Wind / Biogenic)"
+    },
+    "device": "cpu",
+    "input_resolution": "Adaptive [2, H, W]",
+    "weights_loaded": true
+  },
+  "filter_applied": "lee",
+  "total_slicks_detected": 1,
+  "total_spill_area_sqkm": 0.3777,
+  "primary_slick": {
+    "slick_id": "SLICK-03",
+    "area_sqkm": 0.3777,
+    "perimeter_km": 4.532,
+    "centroid": {
+      "latitude": 28.586245,
+      "longitude": -89.308542
+    },
+    "elongation_ratio": 2.05,
+    "elongation": 2.05,
+    "orientation_deg": 174.6,
+    "circularity": 0.231,
+    "pixel_count": 3777,
+    "age_estimate": {
+      "weathering_stage": "Weathered / Dispersed Patch",
+      "estimated_age_hours_range": [
+        5.0,
+        12.0
+      ],
+      "rough_age_hours_mean": 8.5,
+      "ap_ratio": 0.083,
+      "morphological_note": "High perimeter fragmentation and boundary decay characteristic of multi-hour oceanic weathering."
+    }
+  },
+  "pixel_dimensions": [
+    512,
+    512
+  ],
+  "mask_artifact": "segmented_mask.png",
+  "geojson_artifact": "spill_polygons.geojson"
+}
