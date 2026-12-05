@@ -10,6 +10,7 @@ from backend.modules.module_0_data.synthetic_ais_generator import SyntheticAISGe
 from backend.modules.module_0_data.environmental_loader import EnvironmentalLoader
 from backend.modules.module_0_data.validator import DataCompatibilityValidator
 from backend.modules.module_0_data.spatial_db import SpatialAISDatabase
+from backend.modules.module_0_data.real_data_ingestor import RealDataIngestor
 
 class TestModule0(unittest.TestCase):
 
@@ -168,6 +169,21 @@ class TestModule0(unittest.TestCase):
         ddl = db.get_postgis_ddl()
         self.assertIn("CREATE EXTENSION IF NOT EXISTS postgis;", ddl)
         self.assertIn("GIST(geom)", ddl)
+
+    def test_real_ingestor_normalizes_marinecadastre_csv(self):
+        csv_path = self.temp_dir / "ais.csv"
+        csv_path.write_text(
+            "MMSI,BaseDateTime,LAT,LON,SOG,COG,VesselName,VesselType\n"
+            "367000001,2024-04-18 12:00:00,28.55,-89.50,11.2,135.0,Test Tanker,80\n",
+            encoding="utf-8",
+        )
+
+        records = RealDataIngestor().load_external_ais_records(csv_path)
+
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["mmsi"], 367000001)
+        self.assertEqual(records[0]["timestamp"], "2024-04-18T12:00:00Z")
+        self.assertEqual(records[0]["data_source"], "NOAA MarineCadastre (imported file)")
 
 if __name__ == "__main__":
     unittest.main()

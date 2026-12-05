@@ -30,6 +30,40 @@ class SARPreprocessor:
         filtered = mean + weights * (img - mean)
         return filtered
 
+    def apply_frost_filter(self, img_db: np.ndarray, window_size: int = 5, damping_factor: float = 2.0) -> np.ndarray:
+        """
+        Adaptive Frost Exponential Damping Speckle Filter for SAR imagery.
+        Uses local coefficient of variation (std / |mean|) to weight an exponential
+        spatial decay kernel, preserving edges while smoothing homogeneous sea clutter.
+        """
+        img = img_db.astype(np.float32)
+        win = max(3, int(window_size) | 1)
+        pad = win // 2
+
+        mean = uniform_filter(img, size=win)
+        mean_sq = uniform_filter(img ** 2, size=win)
+        variance = np.maximum(0.0, mean_sq - mean ** 2)
+        ci_sq = variance / (mean ** 2 + 1e-6)
+        decay_rate = damping_factor * ci_sq
+
+        yy, xx = np.mgrid[-pad:pad + 1, -pad:pad + 1]
+        dist_grid = np.sqrt(xx ** 2 + yy ** 2).astype(np.float32)
+
+        padded = np.pad(img, pad_width=pad, mode="reflect")
+        numerator = np.zeros_like(img, dtype=np.float32)
+        denominator = np.zeros_like(img, dtype=np.float32)
+        h, w = img.shape
+
+        for dy in range(win):
+            for dx in range(win):
+                d = dist_grid[dy, dx]
+                weight = np.exp(-decay_rate * d)
+                patch = padded[dy:dy + h, dx:dx + w]
+                numerator += weight * patch
+                denominator += weight
+
+        return numerator / (denominator + 1e-7)
+
     def apply_median_filter(self, img_db: np.ndarray, kernel_size: int = 5) -> np.ndarray:
         """Standard non-linear median filter for salt-and-pepper noise."""
         img = np.clip(img_db, -50.0, 20.0)
@@ -41,8 +75,13 @@ class SARPreprocessor:
     def normalize_for_cnn(self, img_db: np.ndarray, min_db: float = -30.0, max_db: float = 5.0) -> np.ndarray:
         """
         Normalizes SAR backscatter (dB) into [0.0, 1.0] range suitable for neural networks.
+        Automatically calibrates ambient ocean baseline to standard Sentinel-1 Sigma0 scale (~ -12.5 dB).
         """
-        clipped = np.clip(img_db, min_db, max_db)
+        img = np.nan_to_num(img_db.astype(np.float32))
+        img_mean = float(np.mean(img))
+        if img_mean < -17.0:
+            img = img + (-12.5 - img_mean)
+        clipped = np.clip(img, min_db, max_db)
         norm = (clipped - min_db) / (max_db - min_db)
         return norm.astype(np.float32)
 
@@ -72,6 +111,8 @@ class SARPreprocessor:
         """
         if filter_type == "lee":
             filtered_db = self.apply_lee_filter(img_db, window_size=window_size)
+        elif filter_type == "frost":
+            filtered_db = self.apply_frost_filter(img_db, window_size=window_size)
         elif filter_type == "median":
             filtered_db = self.apply_median_filter(img_db, kernel_size=window_size)
         else:

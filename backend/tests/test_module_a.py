@@ -26,7 +26,12 @@ class TestModuleA(unittest.TestCase):
         # Filtered image should have reduced variance
         self.assertLess(np.var(lee_filtered), np.var(img_db) * 1.05)
 
-        # 2. Normalization
+        # 2. Frost filter
+        frost_filtered = self.preprocessor.apply_frost_filter(img_db, window_size=5)
+        self.assertEqual(frost_filtered.shape, (50, 50))
+        self.assertLess(np.var(frost_filtered), np.var(img_db))
+
+        # 3. Normalization
         norm = self.preprocessor.normalize_for_cnn(lee_filtered, min_db=-30.0, max_db=5.0)
         self.assertGreaterEqual(np.min(norm), 0.0)
         self.assertLessEqual(np.max(norm), 1.0)
@@ -37,7 +42,7 @@ class TestModuleA(unittest.TestCase):
         
         pred_mask, probs = model.predict(norm_img, confidence_threshold=0.5)
         self.assertEqual(pred_mask.shape, (64, 64))
-        self.assertEqual(probs.shape, (5, 64, 64))
+        self.assertEqual(probs.shape, (3, 64, 64))
         # Probability simplex check (sum to ~1.0)
         prob_sum = np.sum(probs, axis=0)
         self.assertTrue(np.allclose(prob_sum, 1.0, atol=1e-4))
@@ -104,6 +109,15 @@ class TestModuleA(unittest.TestCase):
         resp_mask = self.client.get("/api/v1/detection/CASE-001_MUMBAI_OFFSHORE/mask-image")
         self.assertEqual(resp_mask.status_code, 200)
         self.assertEqual(resp_mask.headers["content-type"], "image/png")
+
+        # Verify persisted summary endpoint
+        resp_summary = self.client.get("/api/v1/detection/CASE-001_MUMBAI_OFFSHORE/summary")
+        self.assertEqual(resp_summary.status_code, 200)
+        self.assertEqual(resp_summary.json()["case_id"], "CASE-001_MUMBAI_OFFSHORE")
+
+        # Verify unknown model_id returns 400
+        resp_bad_model = self.client.post("/api/v1/detection/CASE-001_MUMBAI_OFFSHORE/run", json={"model_id": "nonexistent_model"})
+        self.assertEqual(resp_bad_model.status_code, 400)
 
 if __name__ == "__main__":
     unittest.main()

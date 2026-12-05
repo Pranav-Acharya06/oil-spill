@@ -59,6 +59,31 @@ class SyntheticAISGenerator:
         )
         return math.degrees(new_lat_rad), math.degrees(new_lon_rad)
 
+    def _is_offshore(self, lat: float, lon: float, center_lon: float) -> bool:
+        """
+        Rough check that a generated vessel position stays offshore (in open water).
+        Rejects positions that are clearly inland — east of the approximate coastline
+        longitude for the scenario centre.  Works for Arabian Sea / Mumbai, Singapore
+        Strait, and Persian Gulf scenarios because in all three the coast runs
+        roughly north-south and the sea is to the WEST (or is fully enclosed).
+        We allow a small 0.15° buffer west of center to avoid clipping harbour areas.
+        """
+        return lon < center_lon + 0.15
+
+    def _get_regional_corridor_course(self, center_lat: float, center_lon: float) -> Tuple[float, float, float, float]:
+        """
+        Returns (primary_course_deg, reverse_course_deg, min_lat_bound, max_lat_bound)
+        for known geographic choke-points to keep vessels inside navigable maritime channels.
+        """
+        # Persian Gulf / Strait of Hormuz (NW-SE axis)
+        if 25.0 <= center_lat <= 28.0 and 54.0 <= center_lon <= 58.0:
+            return 300.0, 120.0, 25.85, 26.85
+        # Singapore / Malacca Strait (ENE-WSW axis)
+        elif 0.8 <= center_lat <= 2.0 and 102.5 <= center_lon <= 105.0:
+            return 75.0, 255.0, 1.12, 1.34
+        # Default open sea (e.g. Arabian Sea / Mumbai offshore)
+        return 270.0, 90.0, -90.0, 90.0
+
     def generate_scenario(
         self,
         center_lat: float = 18.92,
@@ -84,6 +109,10 @@ class SyntheticAISGenerator:
         used_names = list(self.VESSEL_NAMES)
         random.shuffle(used_names)
 
+        is_hormuz = 25.0 <= center_lat <= 28.0 and 54.0 <= center_lon <= 58.0
+        is_singapore = 0.8 <= center_lat <= 2.0 and 102.5 <= center_lon <= 105.0
+        pri_course, rev_course, min_lat_b, max_lat_b = self._get_regional_corridor_course(center_lat, center_lon)
+
         # 1. Generate Normal Background Vessels
         for i in range(num_normal_vessels):
             mmsi = mmsi_pool[i]
@@ -92,24 +121,51 @@ class SyntheticAISGenerator:
             vtype_info = random.choice(self.VESSEL_TYPES)
             
             # Start position offset
-            offset_dist = random.uniform(8.0, 35.0)
-            offset_bearing = random.uniform(0, 360)
-            v_lat, v_lon = self.move_coordinate(center_lat, center_lon, offset_dist, offset_bearing)
-            
-            # General course
-            course = (offset_bearing + 180 + random.uniform(-30, 30)) % 360
-            speed = random.uniform(10.0, 17.5) # knots
+            if is_hormuz:
+                # Place vessel inside the Strait of Hormuz navigable corridor
+                v_lat = random.uniform(26.25, 26.75)
+                v_lon = random.uniform(55.60, 56.40)
+                # Traffic separation: 50% outbound to Gulf of Oman (120°), 50% inbound to Persian Gulf (300°)
+                base_c = pri_course if (i % 2 == 0) else rev_course
+                course = (base_c + random.uniform(-10, 10)) % 360
+            elif is_singapore:
+                v_lat = random.uniform(1.16, 1.30)
+                v_lon = random.uniform(103.65, 104.05)
+                base_c = pri_course if (i % 2 == 0) else rev_course
+                course = (base_c + random.uniform(-8, 8)) % 360
+            else:
+                # Open sea (Mumbai)
+                for _attempt in range(50):
+                    offset_dist = random.uniform(8.0, 35.0)
+                    offset_bearing = random.uniform(0, 360)
+                    v_lat, v_lon = self.move_coordinate(center_lat, center_lon, offset_dist, offset_bearing)
+                    if self._is_offshore(v_lat, v_lon, center_lon):
+                        break
+                else:
+                    offset_dist = random.uniform(8.0, 35.0)
+                    v_lat, v_lon = self.move_coordinate(center_lat, center_lon, offset_dist, 270.0)
+                
+                course = (offset_bearing + 180 + random.uniform(-30, 30)) % 360
+                if 30 < course < 150:
+                    course = (course + 180) % 360
+
+            speed = random.uniform(10.0, 16.5) # knots
             
             current_time = start_time
             end_time = start_time + timedelta(hours=duration_hours)
             
             while current_time <= end_time:
                 # Add slight realistic drift/heading jitter
-                cog = (course + random.gauss(0, 1.5)) % 360
+                cog = (course + random.gauss(0, 1.2)) % 360
                 sog = max(0.5, speed + random.gauss(0, 0.3))
                 heading = int((cog + random.gauss(0, 1.0)) % 360)
                 
                 ts_str = current_time.strftime("%Y-%m-%dT%H:%M:%SZ") if current_time.tzinfo is None else current_time.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                
+                # Boundary safety clamping to maintain open water positions
+                rec_lat = max(min_lat_b, min(max_lat_b, v_lat)) if (is_hormuz or is_singapore) else v_lat
+                rec_lon = min(v_lon, center_lon + 0.4) if not (is_hormuz or is_singapore) else v_lon
+
                 records.append({
                     "mmsi": mmsi,
                     "imo": imo,
@@ -120,8 +176,8 @@ class SyntheticAISGenerator:
                     "width": vtype_info["width"],
                     "draft": vtype_info["draft"],
                     "timestamp": ts_str,
-                    "latitude": round(v_lat, 6),
-                    "longitude": round(v_lon, 6),
+                    "latitude": round(rec_lat, 6),
+                    "longitude": round(rec_lon, 6),
                     "sog": round(sog, 2),
                     "cog": round(cog, 1),
                     "heading": heading,
@@ -132,7 +188,7 @@ class SyntheticAISGenerator:
                 # Advance vessel position
                 step_hours = interval_minutes / 60.0
                 dist_step_km = (sog * 1.852) * step_hours
-                v_lat, v_lon = self.move_coordinate(v_lat, v_lon, dist_step_km, cog)
+                v_lat, v_lon = self.move_coordinate(rec_lat, rec_lon, dist_step_km, cog)
                 current_time += timedelta(minutes=interval_minutes)
 
         # 2. Generate Seeded Suspect Vessel
@@ -142,13 +198,20 @@ class SyntheticAISGenerator:
             suspect_name = "MT Ocean Phantom"
             suspect_vtype = self.VESSEL_TYPES[0] # Tanker - Crude Oil
             
-            # Design trajectory that crosses spill_origin at spill_time
-            transit_course = 42.0 # Northeast bound
+            # Design trajectory that crosses spill_origin at spill_time.
+            # In Hormuz: course 300° (WNW). Otherwise: 42.0° (Northeast bound across Mumbai/Indian ocean)
+            transit_course = 300.0 if is_hormuz else 42.0
             cruising_speed = 14.8 # knots
             
             # Work backwards from spill_origin at spill_time to find start position
             time_to_spill_hours = (spill_time - start_time).total_seconds() / 3600.0
-            dist_to_origin_km = (cruising_speed * 1.852) * time_to_spill_hours
+            if suspect_mode in ["full_anomaly", "speed_drop_only"]:
+                # Account for reduced speed during the loitering period before spill_time
+                loiter_hours_before_spill = min(time_to_spill_hours, 40.0 / 60.0)
+                cruise_hours_before_spill = max(0.0, time_to_spill_hours - loiter_hours_before_spill)
+                dist_to_origin_km = (cruising_speed * 1.852 * cruise_hours_before_spill) + (cruising_speed * 0.22 * 1.852 * loiter_hours_before_spill)
+            else:
+                dist_to_origin_km = (cruising_speed * 1.852) * time_to_spill_hours
             start_bearing = (transit_course + 180.0) % 360.0
             suspect_lat, suspect_lon = self.move_coordinate(spill_origin_lat, spill_origin_lon, dist_to_origin_km, start_bearing)
             
@@ -174,11 +237,13 @@ class SyntheticAISGenerator:
                     sog = cruising_speed + random.gauss(0, 0.2)
                     nav_status = "Under way using engine"
                     
-                cog = (transit_course + (random.uniform(-15, 15) if is_in_speed_drop else random.gauss(0, 0.8))) % 360
+                cog = (transit_course + (random.uniform(-3, 3) if is_in_speed_drop else random.gauss(0, 0.5))) % 360
                 heading = int(cog)
                 
                 # If NOT in deliberate AIS gap, record the transmission
                 if not is_in_gap:
+                    rec_lat = suspect_lat
+                    rec_lon = suspect_lon
                     ts_str = current_time.strftime("%Y-%m-%dT%H:%M:%SZ") if current_time.tzinfo is None else current_time.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
                     records.append({
                         "mmsi": suspect_mmsi,
@@ -190,8 +255,8 @@ class SyntheticAISGenerator:
                         "width": suspect_vtype["width"],
                         "draft": suspect_vtype["draft"],
                         "timestamp": ts_str,
-                        "latitude": round(suspect_lat, 6),
-                        "longitude": round(suspect_lon, 6),
+                        "latitude": round(rec_lat, 6),
+                        "longitude": round(rec_lon, 6),
                         "sog": round(sog, 2),
                         "cog": round(cog, 1),
                         "heading": heading,

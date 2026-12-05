@@ -135,3 +135,10 @@ def get_hindcast_trajectories(case_id: str) -> Dict[str, Any]:
     if not traj:
         raise HTTPException(status_code=404, detail="Hindcast trajectories not found. Run hindcast first.")
     return traj
+
+@router.get("/{case_id}/forecast-trajectories", summary="Get forward particle trajectories")
+def get_forecast_trajectories(case_id: str) -> Dict[str, Any]:
+    traj = case_manager.load_artifact(case_id, "hindcast", "forecast_trajectories.json")
+    if not traj:
+        raise HTTPException(status_code=404, detail="Forecast trajectories not found. Run forecast first.")
+    return traj

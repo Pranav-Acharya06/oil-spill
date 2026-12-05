@@ -33,11 +33,11 @@ class ForensicEvidenceBuilder:
                 "sar_detection_epoch": case_manifest.get("target_timestamp"),
                 "total_spill_area_sqkm": detection_summary.get("total_spill_area_sqkm", 0.0),
                 "total_slicks": detection_summary.get("total_slicks_detected", 0),
-                "primary_slick_centroid": detection_summary.get("primary_slick", {}).get("centroid", {}),
+                "primary_slick_centroid": (detection_summary.get("primary_slick") or {}).get("centroid", {}),
                 "estimated_release_epoch": origin_window.get("estimated_origin_time"),
                 "origin_search_centroid": origin_window.get("origin_centroid", {}),
                 "origin_search_radius_km": origin_window.get("search_radius_km", 0.0),
-                "weathering_stage": detection_summary.get("primary_slick", {}).get("age_estimate", {}).get("weathering_stage", "Unknown")
+                "weathering_stage": (detection_summary.get("primary_slick") or {}).get("age_estimate", {}).get("weathering_stage", "Unknown")
             },
             "attribution_summary": {
                 "total_vessels_evaluated": len(ranked_suspects),

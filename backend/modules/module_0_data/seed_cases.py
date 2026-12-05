@@ -104,7 +104,12 @@ def seed_all_cases():
             "current_bearing": 65.0, # ENE
             "current_speed": 0.42,
             "wind_speed": 7.2,
-            "wind_dir_from": 240.0
+            "wind_dir_from": 240.0,
+            "spill_origin_lat": 18.988,
+            "spill_origin_lon": 72.461,
+            "spill_hours_ago": 2.5,
+            "start_hours_before": 8.0,
+            "duration_hours": 18.0
         },
         {
             "case_id": "CASE-002_SINGAPORE_STRAIT",
@@ -122,7 +127,12 @@ def seed_all_cases():
             "current_bearing": 95.0, # Eastward
             "current_speed": 0.65,
             "wind_speed": 5.4,
-            "wind_dir_from": 210.0
+            "wind_dir_from": 210.0,
+            "spill_origin_lat": 1.23,
+            "spill_origin_lon": 103.82,
+            "spill_hours_ago": 2.5,
+            "start_hours_before": 8.0,
+            "duration_hours": 18.0
         },
         {
             "case_id": "CASE-003_PERSIAN_GULF",
@@ -140,7 +150,12 @@ def seed_all_cases():
             "current_bearing": 130.0,
             "current_speed": 0.38,
             "wind_speed": 8.5,
-            "wind_dir_from": 310.0
+            "wind_dir_from": 310.0,
+            "spill_origin_lat": 26.643,
+            "spill_origin_lon": 55.681,
+            "spill_hours_ago": 7.83,
+            "start_hours_before": 12.0,
+            "duration_hours": 20.0
         }
     ]
 
@@ -157,7 +172,8 @@ def seed_all_cases():
         )
 
         target_dt = datetime.fromisoformat(c["target_timestamp"].replace("Z", "+00:00"))
-        start_dt = target_dt - timedelta(hours=6)
+        start_hours = c.get("start_hours_before", 8.0)
+        start_dt = target_dt - timedelta(hours=start_hours)
 
         # 1. Generate & Save SAR
         sea_db, mask, sar_meta = generate_synthetic_sar_scene(
@@ -182,7 +198,7 @@ def seed_all_cases():
         ocean_data = environmental_loader.generate_ocean_current_slice(
             bbox=c["bbox"],
             start_time=start_dt,
-            duration_hours=18.0,
+            duration_hours=c.get("duration_hours", 18.0),
             base_current_speed=c["current_speed"],
             base_current_bearing=c["current_bearing"]
         )
@@ -192,7 +208,7 @@ def seed_all_cases():
         wind_data = environmental_loader.generate_wind_slice(
             bbox=c["bbox"],
             start_time=start_dt,
-            duration_hours=18.0,
+            duration_hours=c.get("duration_hours", 18.0),
             base_wind_speed=c["wind_speed"],
             base_wind_direction_from=c["wind_dir_from"]
         )
@@ -203,13 +219,13 @@ def seed_all_cases():
             center_lat=c["center_lat"],
             center_lon=c["center_lon"],
             start_time=start_dt,
-            duration_hours=14.0,
+            duration_hours=c.get("duration_hours", 18.0),
             interval_minutes=10.0,
             num_normal_vessels=9,
             suspect_mode=c["suspect_mode"],
-            spill_origin_lat=c["center_lat"] - 0.02,
-            spill_origin_lon=c["center_lon"] - 0.03,
-            spill_time=target_dt - timedelta(hours=2.5)
+            spill_origin_lat=c.get("spill_origin_lat", c["center_lat"] - 0.02),
+            spill_origin_lon=c.get("spill_origin_lon", c["center_lon"] - 0.03),
+            spill_time=target_dt - timedelta(hours=c.get("spill_hours_ago", 2.5))
         )
         case_manager.save_artifact(case_id, "ais", "vessel_records.json", ais_records)
         
@@ -221,6 +237,13 @@ def seed_all_cases():
         spatial_db.insert_records(case_id, ais_records)
 
         print(f"Case {case_id} successfully seeded with {len(ais_records)} AIS points.")
+
+    # 5. Ingest Real-World Showcase Case (NOAA AIS + Open-Meteo Currents/Wind + Sentinel-1 SAR)
+    try:
+        from backend.modules.module_0_data.real_data_ingestor import real_data_ingestor
+        real_data_ingestor.ingest_case()
+    except Exception as e:
+        print(f"[Seed] Real data ingest notice: {e}")
 
 if __name__ == "__main__":
     seed_all_cases()

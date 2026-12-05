@@ -1,7 +1,7 @@
 import sqlite3
 import math
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional, Tuple
 from backend.core.config import settings
 
@@ -122,6 +122,9 @@ class SpatialAISDatabase:
         min_lon = center_lon - lon_delta
         max_lon = center_lon + lon_delta
 
+        start_norm = self._to_utc_z(start_time_iso)
+        end_norm = self._to_utc_z(end_time_iso)
+
         with self.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -136,7 +139,7 @@ class SpatialAISDatabase:
               AND p.latitude BETWEEN ? AND ?
               AND p.longitude BETWEEN ? AND ?
             ORDER BY p.mmsi, p.timestamp ASC
-            """, (case_id, start_time_iso, end_time_iso, min_lat, max_lat, min_lon, max_lon))
+            """, (case_id, start_norm, end_norm, min_lat, max_lat, min_lon, max_lon))
 
             rows = cursor.fetchall()
 
@@ -172,6 +175,14 @@ class SpatialAISDatabase:
                 tracks[mmsi] = []
             tracks[mmsi].append(d)
         return tracks
+
+    @staticmethod
+    def _to_utc_z(ts: str) -> str:
+        clean = ts[:-1] + "+00:00" if ts.endswith("Z") else ts
+        dt = datetime.fromisoformat(clean)
+        if dt.tzinfo is not None:
+            dt = dt.astimezone(timezone.utc)
+        return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     @staticmethod
     def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:

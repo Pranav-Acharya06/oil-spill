@@ -33,6 +33,18 @@ class DriftHindcaster:
             particles.append((p_lat, p_lon))
         return particles
 
+    @staticmethod
+    def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+        """Returns great-circle distance in km between two lat/lon points."""
+        import math
+        R = 6371.0
+        dlat = math.radians(lat2 - lat1)
+        dlon = math.radians(lon2 - lon1)
+        a = (math.sin(dlat / 2) ** 2 +
+             math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) *
+             math.sin(dlon / 2) ** 2)
+        return R * 2.0 * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
+
     def run_hindcast(
         self,
         start_time_iso: str,
@@ -143,6 +155,34 @@ class DriftHindcaster:
         # Retain enough spatial context for sparse AIS sampling and busy lanes.
         search_radius_km = max(100.0, origin_snapshot["spread_radius_km"] * 2.2 + 2.5)
 
+        # ------------------------------------------------------------------ #
+        # Ensemble statistics — replace hardcoded UI fallbacks                #
+        # ------------------------------------------------------------------ #
+
+        # 1. Net Hindcast Displacement: Haversine from detected slick centroid
+        #    to reconstructed release origin centroid.
+        drift_distance_km = round(
+            self._haversine(c_lat, c_lon, orig_lat, orig_lon), 2
+        )
+
+        # 2. Particle spread at t0 (step 0) — the seeding radius at observation time.
+        spread_at_t0 = timeline[0]["spread_radius_km"] if timeline else 0.0
+
+        # 3. Particle spread at origin snapshot — uncertainty radius.
+        spread_at_origin = origin_snapshot["spread_radius_km"]
+
+        # 4. Particle Convergence %: fractional reduction in ensemble spread
+        #    going backward (higher = particles converged toward a single point).
+        #    Definition: (1 - spread_origin / spread_t0) * 100, clamped [0, 100].
+        #    If spread_t0 == 0 (perfectly collocated seed) we return 0 to avoid
+        #    division by zero and acknowledge no meaningful convergence signal.
+        if spread_at_t0 > 1e-6:
+            convergence_pct = round(
+                max(0.0, min(100.0, (1.0 - spread_at_origin / spread_at_t0) * 100.0)), 1
+            )
+        else:
+            convergence_pct = 0.0
+
         origin_window = {
             "estimated_origin_time": origin_snapshot["timestamp"],
             "origin_time_window_start": origin_window_start,
@@ -150,7 +190,11 @@ class DriftHindcaster:
             "origin_centroid": {"latitude": orig_lat, "longitude": orig_lon},
             "search_radius_km": round(search_radius_km, 2),
             "drift_duration_hours": round(origin_snapshot["hours_before_sar"], 2),
-            "origin_uncertainty_polygon": origin_snapshot["convex_hull"]
+            "origin_uncertainty_polygon": origin_snapshot["convex_hull"],
+            # Real computed ensemble statistics (no hardcoded fallbacks)
+            "drift_distance_km": drift_distance_km,
+            "particle_convergence_pct": convergence_pct,
+            "particle_spread_km": round(spread_at_origin, 2),
         }
 
         # Convert particle trajectories to simplified GeoJSON lines for UI visualization

@@ -126,10 +126,13 @@ class AttributionScoringEngine:
 
         avg_speed = sum(speeds_all) / len(speeds_all)
         
+        w_start = self._parse_iso(window_start_iso)
+        w_end = self._parse_iso(window_end_iso)
+
         # Speeds within the origin window
         window_speeds = [
             p.get("sog", 0.0) for p in track
-            if window_start_iso <= p["timestamp"] <= window_end_iso
+            if w_start <= self._parse_iso(p["timestamp"]) <= w_end
         ]
 
         min_window_speed = min(window_speeds) if window_speeds else avg_speed
@@ -239,9 +242,11 @@ class AttributionScoringEngine:
         window_end_iso: str
     ) -> Tuple[float, Dict[str, Any]]:
         # Check if vessel's heading and track direct vector passes near origin
+        w_start = self._parse_iso(window_start_iso)
+        w_end = self._parse_iso(window_end_iso)
         window_pts = [
             p for p in track
-            if window_start_iso <= p["timestamp"] <= window_end_iso
+            if w_start <= self._parse_iso(p["timestamp"]) <= w_end
         ]
         if not window_pts:
             return 30.0, {"note": "No telemetry points during window"}

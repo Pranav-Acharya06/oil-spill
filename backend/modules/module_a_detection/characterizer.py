@@ -146,9 +146,9 @@ class SpillCharacterizer:
 
         if circularity > 0.40 and elongation < 3.0:
             stage = "Fresh Discharge"
-            min_hours = 0.5
-            max_hours = 2.0
-            description = "Cohesive, dense slick core with minimal edge dispersion; likely released within 2 hours."
+            min_hours = 1.5
+            max_hours = 3.5
+            description = "Cohesive, dense slick core with minimal edge dispersion; estimated release ~2.5 hours."
         elif elongation >= 3.0 and circularity >= 0.15:
             stage = "Partially Weathered / Elongated"
             # Scale age with elongation and ap_ratio

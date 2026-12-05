@@ -58,7 +58,10 @@ def run_detection(case_id: str, req: Optional[RunDetectionRequest] = None) -> Di
     )
 
     # 3. Model Inference
-    model = model_registry.get_model(req.model_id)
+    try:
+        model = model_registry.get_model(req.model_id)
+    except KeyError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     pred_mask, prob_map = model.predict(norm_img, confidence_threshold=req.confidence_threshold)
 
     # 4. Spill Characterization & Age Estimation
@@ -125,3 +128,10 @@ def get_spill_polygons(case_id: str) -> Dict[str, Any]:
     if not geo:
         raise HTTPException(status_code=404, detail="Spill polygons not found. Run detection first.")
     return geo
+
+@router.get("/{case_id}/summary", summary="Get persisted spill detection summary")
+def get_detection_summary(case_id: str) -> Dict[str, Any]:
+    summary = case_manager.load_artifact(case_id, "results", "detection_summary.json")
+    if not summary:
+        raise HTTPException(status_code=404, detail="Detection summary not found. Run detection first.")
+    return summary
