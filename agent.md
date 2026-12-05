@@ -48,6 +48,32 @@ npm.cmd run lint
 
 `npm.cmd run lint` succeeds but reports existing warnings for unused imports/props and a couple of React hook dependency checks. These do not currently block the Phase 6 benchmark or production build.
 
+## Map provider
+
+TomTom is the preferred map provider. Set `TOMTOM_API_KEY` for the backend's
+Folium maps. Set `VITE_TOMTOM_API_KEY` in `frontend/.env` for the client-side
+Leaflet map. `frontend/.env.example` contains both settings, including
+`VITE_API_PROXY_TARGET` for a backend running on a non-default port. If no
+TomTom key is configured, maps use OpenStreetMap instead.
+
+## CASE-004 real-data ingestion
+
+The real-data ingestor supports local external products through environment
+variables. These are opt-in so a seed run never silently labels generated demo
+data as real observations:
+
+```powershell
+$env:OILTRACE_CASE004_AIS_FILE = 'C:\path\to\marinecadastre.csv'
+$env:OILTRACE_CASE004_SAR_NPY = 'C:\path\to\sentinel1_sigma0_db.npy'
+$env:OILTRACE_CASE004_SAR_TIFF = 'C:\path\to\sentinel1_sigma0_vv.tif'
+$env:OILTRACE_CASE004_SAR_PREVIEW = 'C:\path\to\sentinel1_preview.png'
+$env:OILTRACE_CASE004_SAR_METADATA = 'C:\path\to\sentinel1_metadata.json'
+python -m backend.modules.module_0_data.real_data_ingestor
+```
+
+The generated `results/provenance.json` records whether each artifact came
+from an imported product, Open-Meteo, or the calibrated demo fallback.
+
 ## Working conventions
 
 - Run Python tests from the repository root so `backend.main` resolves correctly.
